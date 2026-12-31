@@ -88,7 +88,7 @@
 2026-12-31|16:45|2T188|Providenciales|Newark|On time|South Caicos|VQ-BLZ
 2026-12-31|19:55|2T302|Bermuda|Boston|On time||VQ-BLX
 2027-01-01|07:30|2T101|Boston|Anguilla|On time||VQ-BLX
-2027-01-01|07:30|2T115|Bermuda|Grand Cayman|Check details|Providenciales|not shown, VQ-BLW
+2027-01-01|07:30|2T115|Bermuda|Grand Cayman|Check details|Providenciales|VQ-BLA, VQ-BLW
 2027-01-01|09:15|2T748|Belize|Anguilla|On time|St. Pete/Tampa|VQ-BKZ
 2027-01-01|10:05|2T433|Providenciales|Belize|Cancelled|Raleigh/Durham|VQ-BLA
 2027-01-01|11:25|2T181|Newark|Anguilla|On time||VQ-BLZ
