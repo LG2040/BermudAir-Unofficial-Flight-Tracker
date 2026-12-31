@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BermudAir fleet tracker</title>
 <meta name="claude:search" content="An unofficial tracker for BermudAir's six aircraft. It shows each plane's tail number, name and last known airport on a map, on-time, late and cancelled figures by day and route, and a day-by-day comparison of the airline's listed flights with the legs that were actually tracked. It is laid out as a ruled sheet under a Bermuda pink band, with a chart-style map.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BermudAir fleet tracker">
+<meta property="og:description" content="An unofficial log of BermudAir's six aircraft: where each one is, how the schedule is holding up, and what actually flew.">
+<meta property="og:image" content="https://lg2040.github.io/BermudAir-Unofficial-Flight-Tracker/img/link-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -42,6 +47,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .mast nav{display:flex;flex-wrap:wrap;gap:2px 22px;font-size:14px;font-weight:500}
 .mast nav a{color:var(--onpink);text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
 .mast nav a:hover{border-bottom-color:currentColor} .mast a:focus-visible{outline-color:var(--onpink)}
+.band{background:var(--line)} .band img{display:block;width:100%;height:clamp(110px,23vw,300px);object-fit:cover}
 .intro{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:10px 40px;align-items:start;padding-top:20px}
 .stand{font-size:17px;line-height:1.5;max-width:58ch}
 .checked{font-size:14px;color:var(--muted)} .checked b{color:var(--ink);font-weight:600} .checked .stale{color:var(--bad)}
@@ -120,11 +126,14 @@ td.n,th.n{text-align:right;white-space:nowrap} #ground td,#xtab td:nth-child(-n+
 .about ul{margin:0;padding-left:18px} .about li{margin:5px 0;max-width:62ch}
 
 /* Headlines */
-.news{list-style:none;margin:0;padding:0;columns:2;column-gap:40px}
+.newswrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:24px 40px;align-items:start}
+.newsfig{margin:0} @media (min-width:761px){.newsfig{position:sticky;top:12px}} .newsfig img{display:block;width:100%;height:auto}
+.news{list-style:none;margin:0;padding:0}
+.news li:first-child{border-top:0;padding-top:0}
 .news li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 12px;padding:11px 0;border-top:1px solid var(--line);break-inside:avoid}
 .news .when{color:var(--muted);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .news a{font-weight:500} .news p{margin-top:2px}
-@media (max-width:900px){.news{columns:1}}
+@media (max-width:760px){.newswrap{grid-template-columns:minmax(0,1fr)} .newsfig img{aspect-ratio:3/2;object-fit:cover}}
 @media (max-width:480px){.wrap{padding:0 16px}}
 </style>
 </head>
@@ -140,6 +149,7 @@ td.n,th.n{text-align:right;white-space:nowrap} #ground td,#xtab td:nth-child(-n+
     <span class="det"><b id="pts"></b><span id="scoren"></span><a href="#scoring">How it is scored</a></span>
   </div>
 </div></header>
+<div class="band"><img src="img/six-aircraft-on-the-apron.jpg" width="2000" height="627" alt="Illustration: six white airliners parked in a row on an apron beside turquoise water, seen from above"></div>
 <div class="wrap main">
 
 <div class="intro">
@@ -225,13 +235,17 @@ td.n,th.n{text-align:right;white-space:nowrap} #ground td,#xtab td:nth-child(-n+
     <li>Flight numbers for extra flying: Flightradar24 aircraft and flight pages.</li>
     <li>Fleet list: <a href="https://www.flightradar24.com/data/airlines/2t-bma/fleet">Flightradar24</a>.</li>
     <li>Names: <a href="https://www.royalgazette.com/transport/news/article/20261219/bermudair-makes-maiden-flight-to-turks-and-caicos/">Royal Gazette</a> (Sir John Swan), <a href="https://www.key.aero/article/island-vibes-bermudair">Key.aero</a> (Topsey, Willy), <a href="https://www.airdatanews.com/bermudair-takes-delivery-of-first-of-two-embraer-e190s/">Air Data News</a> (Niel Jones), <a href="https://www.airhistory.net/photo/828783/VQ-BLX">AirHistory.net</a> (XBTO). No name was found for VQ-BKZ.</li>
+    <li>Pictures: illustrations, not photographs of BermudAir's aircraft or airports.</li>
   </ul></div>
 </div>
 </section>
 
 <section id="headlines">
 <div class="head"><h2>Headlines</h2><p class="lede">News coverage of BermudAir from the past month, newest first. Each link goes to the publisher. The one-line notes are ours. Compiled <span id="newsdate"></span>.</p></div>
-<ul class="news" id="news"></ul>
+<div class="newswrap">
+  <figure class="newsfig"><img src="img/newspaper-on-the-veranda.jpg" width="1000" height="1000" loading="lazy" alt="Illustration: a folded newspaper and reading glasses on a white table on a pink veranda, with boats in the harbour behind"></figure>
+  <ul class="news" id="news"></ul>
+</div>
 </section>
 </div>
 

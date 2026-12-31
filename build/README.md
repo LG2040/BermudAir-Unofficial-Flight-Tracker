@@ -12,6 +12,7 @@ The website is one file, `index.html`, at the top of this repository. It is gene
 | `data/source.py` | Airports, fleet, flight-number notes, headlines | By hand |
 | `data/land.json` | Coastline for the map, generated once | Never |
 | `template.html` | The page's layout, styles and script | By hand |
+| `../img/` | The page's pictures. They are illustrations, not photographs of BermudAir aircraft | By hand |
 | `build.py` | Works out every figure and writes the page | By hand |
 | `update.py` | Merges a new capture into the data files | By hand |
 
