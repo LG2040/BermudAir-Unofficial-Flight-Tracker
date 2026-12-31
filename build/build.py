@@ -342,11 +342,16 @@ DATA = dict(
 
 html = open("template.html", encoding="utf-8").read()
 html = html.replace("__LAND_PATH__", land["d"])
+html = html.replace("__MODIFIED__", S.CHECKED_UTC)                 # for search engines: when the data was last checked
 html = html.replace("__DATA_JSON__", json.dumps(DATA, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
 os.makedirs("site", exist_ok=True)
 open("site/index.html", "w", encoding="utf-8").write(html)
 if "--root" in sys.argv:
     open("../index.html", "w", encoding="utf-8").write(html)
+    # One-page sitemap for search engines, dated with the last data check
+    open("../sitemap.xml", "w", encoding="utf-8").write(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        '  <url><loc>https://lg2040.github.io/BermudAir-Unofficial-Flight-Tracker/</loc><lastmod>%s</lastmod></url>\n</urlset>\n' % S.CHECKED_UTC[:10])
 
 # ---------- report ----------
 if "-q" not in sys.argv:

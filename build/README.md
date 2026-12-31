@@ -11,7 +11,7 @@ The website is one file, `index.html`, at the top of this repository. It is gene
 | `data/state.json` | Time of the last check, how complete each day's list is, flights filed at the last check | `update.py` |
 | `data/source.py` | Airports, fleet, flight-number notes, headlines | By hand |
 | `data/land.json` | Coastline for the map, generated once | Never |
-| `template.html` | The page's layout, styles and script | By hand |
+| `template.html` | The page's layout, styles and script. Its head holds the title, description and other tags search engines read | By hand |
 | `../img/` | The page's pictures. They are AI-generated illustrations, not photographs of BermudAir aircraft | By hand |
 | `build.py` | Works out every figure and writes the page | By hand |
 | `update.py` | Merges a new capture into the data files | By hand |
@@ -23,9 +23,9 @@ Run these from this folder. Start with `git pull`.
 1. Read BermudAir's flight status page, https://flightstatus.flybermudair.com/, with the airport filter on "All airports". It has four date tabs. Go by the date printed on each tab, not by the words Yesterday or Today. Read every flight on every tab.
 2. Write what was read to a JSON file (format below) and run `python3 update.py status capture.json`.
 3. Read each aircraft's page on FlightAware, `https://www.flightaware.com/live/flight/VQBLA` and so on for every registration in `FLEET`. Write new legs to a JSON file (format below) and run `python3 update.py legs legs.json`.
-4. Run `python3 build.py --root`. It prints the totals and rewrites `../index.html`.
+4. Run `python3 build.py --root`. It prints the totals and rewrites `../index.html` and `../sitemap.xml`.
 5. Check the report: no error, the count of logged flights went up or stayed the same, and `index.html` is over 80 KB.
-6. Commit the changed files in `build/data/` together with `index.html`, and push to `main`. The site updates a minute or two later.
+6. Commit the changed files in `build/data/` together with `index.html` and `sitemap.xml`, and push to `main`. The site updates a minute or two later.
 
 If a page will not load, skip that step, keep the rest, and say so. Never guess a status or a leg.
 
