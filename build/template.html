@@ -137,6 +137,11 @@ td.n,th.n{text-align:right;white-space:nowrap} #ground td,#xtab td:nth-child(-n+
 #trend .ln{fill:none;stroke:var(--late);stroke-width:2.5} #trend .area{fill:var(--late);opacity:.13} #trend .pt{fill:var(--late);stroke:var(--bg);stroke-width:2} #trend .pt.part{fill:var(--bg);stroke:var(--late)}
 
 /* Listed versus flown */
+.cmptop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:24px 40px;align-items:start;margin-bottom:36px}
+.cmptop .sum{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:0}
+.cmpfig{margin:0} .cmpfig img{display:block;width:100%;height:auto}
+@media (max-width:900px){.cmptop .sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.cmptop{grid-template-columns:minmax(0,1fr)}}
 .days{display:flex;flex-wrap:wrap;gap:0 22px;margin-bottom:18px;border-bottom:1px solid var(--line)}
 .days button{font:500 14px var(--body);background:none;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;padding:6px 0 7px;margin-bottom:-1px;cursor:pointer}
 .days button:hover{color:var(--ink)}
@@ -232,7 +237,10 @@ td.n,th.n{text-align:right;white-space:nowrap} #ground td,#xtab td:nth-child(-n+
 
 <section id="compare">
 <div class="head"><h2>Website versus what flew</h2><p class="lede">Every flight BermudAir listed, checked against the legs FlightAware tracked for the six aircraft. It shows cancellations, planes swapped after the list was posted, and flights that ran without ever appearing on the list.</p></div>
-<div class="sum" id="sum"></div>
+<div class="cmptop">
+  <figure class="cmpfig"><img src="img/flight-list-on-a-clipboard.jpg" width="1200" height="800" loading="lazy" alt="Illustration: a clipboard holding a ruled list with some lines struck through in red and others ticked, beside a model airliner, a pencil and a cup of coffee"></figure>
+  <div class="sum" id="sum"></div>
+</div>
 <div class="days" id="days" role="group" aria-label="Day to compare"></div>
 <h3 id="cmph"></h3><p class="fine" id="cmpn" style="margin:0 0 10px"></p><div class="tw"><table id="cmp"></table></div>
 </section>
