@@ -70,6 +70,9 @@ def status(path):
         if st not in KNOWN:
             print("  note: unfamiliar status label %r on %s %s, kept as written" % (st, d, flight))
         ac = f.get("aircraft", "").strip()
+        cleared = ac == "-"          # "-" means the page used to name a plane and no longer does
+        if cleared:
+            ac = ""
         seen_dates.add(d)
         key = (d, flight, frm)
         new = [d, f["sched"], flight, frm, to, st, via, ac]
@@ -81,7 +84,7 @@ def status(path):
             if old[5] in FINAL and st not in FINAL:
                 new[5] = old[5]
                 kept_final += 1
-            if not ac:
+            if not ac and not cleared:
                 new[7] = old[7]
             if new != old:
                 changed += 1

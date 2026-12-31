@@ -32,12 +32,12 @@
 2026-12-25|07:30|2T115|Bermuda|Grand Cayman|Cancelled|Providenciales|
 2026-12-25|09:15|2T748|Belize|Anguilla|On time|St. Pete/Tampa|
 2026-12-25|10:05|2T433|Providenciales|Belize|On time|Raleigh/Durham|
-2026-12-25||2T181|||Not visible||
 2026-12-25|12:40|2T116|Grand Cayman|Bermuda|Cancelled|Providenciales|
 2026-12-25|13:55|2T102|Anguilla|Boston|Cancelled||
 2026-12-25|16:00|2T302|Bermuda|Boston|On time||
 2026-12-25|17:15|2T426|Belize|Providenciales|On time|Fort Lauderdale|
 2026-12-25|18:30|2T301|Boston|Bermuda|On time||
+2026-12-25||2T181|||Not visible||
 2026-12-27|07:30|2T307|Boston|Bermuda|Arrived||VQ-BLX
 2026-12-27|07:55|2T425|Providenciales|Belize|Arrived late|Fort Lauderdale|VQ-BKZ
 2026-12-27|08:15|2T413|Bermuda|Montréal|Cancelled||VQ-BLA
@@ -80,24 +80,24 @@
 2026-12-30|19:20|2T186|Providenciales|Newark|On time||
 2026-12-30|21:00|2T307|Guatemala|Bermuda|On time|Belize, Boston|VQ-BLX
 2026-12-31|07:55|2T425|Providenciales|Belize|Cancelled|Fort Lauderdale|VQ-BKZ
-2026-12-31|08:00|2T183|Baltimore|Providenciales|On time||VQ-BLU
+2026-12-31|08:00|2T183|Baltimore|Providenciales|Arriving late||VQ-BLU
 2026-12-31|11:25|2T187|Newark|Providenciales|On time|South Caicos|VQ-BLZ
-2026-12-31|12:15|2T184|Providenciales|Baltimore|On time||VQ-BLU
+2026-12-31|12:15|2T184|Providenciales|Baltimore|Delayed||VQ-BLU
 2026-12-31|12:55|2T434|Belize|Providenciales|On time|Raleigh/Durham|VQ-BLW
 2026-12-31|16:15|2T552|Baltimore|Bermuda|On time||VQ-BLU
-2026-12-31|16:45|2T188|Providenciales|Newark|On time|South Caicos|VQ-BLZ
+2026-12-31|16:45|2T188|Providenciales|Newark|On time|South Caicos|
 2026-12-31|19:55|2T302|Bermuda|Boston|On time||VQ-BLX
 2027-01-01|07:30|2T101|Boston|Anguilla|On time||VQ-BLX
-2027-01-01|07:30|2T115|Bermuda|Grand Cayman|On time|Providenciales|VQ-BLA, VQ-BLW
+2027-01-01|07:30|2T115|Bermuda|Grand Cayman|Check details|Providenciales|not shown, VQ-BLW
 2027-01-01|09:15|2T748|Belize|Anguilla|On time|St. Pete/Tampa|VQ-BKZ
-2027-01-01|10:05|2T433|Providenciales|Belize|On time|Raleigh/Durham|VQ-BLA
+2027-01-01|10:05|2T433|Providenciales|Belize|Cancelled|Raleigh/Durham|VQ-BLA
 2027-01-01|11:25|2T181|Newark|Anguilla|On time||VQ-BLZ
-2027-01-01|12:40|2T116|Grand Cayman|Bermuda|On time|Providenciales|VQ-BLW
+2027-01-01|12:40|2T116|Grand Cayman|Bermuda|Check details|Providenciales|VQ-BLW
 2027-01-01|13:55|2T102|Anguilla|Boston|On time||VQ-BLX
-2027-01-01|17:15|2T426|Belize|Providenciales|On time|Fort Lauderdale|VQ-BLA
+2027-01-01|17:15|2T426|Belize|Providenciales|Cancelled|Fort Lauderdale|
 2027-01-01|18:30|2T301|Boston|Bermuda|On time||VQ-BLX
 2027-01-01|19:10|2T182|Anguilla|Newark|On time||VQ-BKZ
-2027-01-01|19:25|2T601|Bermuda|Toronto|On time||VQ-BLW
+2027-01-01|19:25|2T601|Bermuda|Toronto|Delayed||VQ-BLW
 2027-01-02|08:40|2T308|Bermuda|Belize|On time|Boston|VQ-BLX
 2027-01-02|09:05|2T135|Anguilla|Toronto|On time|Providenciales|VQ-BLZ
 2027-01-02|10:30|2T136|Toronto|Anguilla|On time|Providenciales|VQ-BLW

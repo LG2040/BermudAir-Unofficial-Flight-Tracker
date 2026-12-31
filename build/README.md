@@ -45,7 +45,7 @@ If a page will not load, skip that step, keep the rest, and say so. Never guess 
 - `date` is the date on the tab. `sched` is the scheduled departure, local at the origin.
 - `from`, `to` and `via` are airport codes, shown in brackets on the page.
 - `status` is the label exactly as shown: Cancelled, Arrived, Arrived late, Arriving late, Delayed, Diverted, Check details, On time.
-- `aircraft` is the registration shown. Leave it empty if only a type is shown. If the details show a plane change, give both, in leg order, and add `leg_times` with each leg's scheduled departure.
+- `aircraft` is the registration shown. Leave it empty if only a type is shown; an empty value keeps any registration already on file. Use `-` when the page named a plane before and now shows none. For a plane change where one leg has no registration, write `not shown` for that leg. If the details show a plane change, give both, in leg order, and add `leg_times` with each leg's scheduled departure.
 - Include every flight on every tab each time. A day is marked complete once it has been read after it finished.
 
 ## Legs format
