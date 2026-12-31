@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BermudAir fleet tracker</title>
-<meta name="claude:search" content="An unofficial tracker for BermudAir's six aircraft. It shows each plane's tail number, name and last known airport on a map, on-time, late and cancelled figures by day and route, and a day-by-day comparison of the airline's listed flights with the legs that were actually tracked. It opens with a Bermuda pink hero that shows the current score as a letter grade and a line-up of the six aircraft, then runs as a ruled sheet with a chart-style map.">
+<meta name="claude:search" content="An unofficial tracker for BermudAir's six aircraft. It shows each plane's tail number, name and last known airport on a map, on-time, late and cancelled figures by day and route, and a day-by-day comparison of the airline's listed flights with the legs that were actually tracked. It opens with an illustration of a jet over a pink beach, the current score as a letter grade and a line-up of the six aircraft, then runs as a ruled sheet with a chart-style map and an illustration in most sections.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="BermudAir fleet tracker">
 <meta property="og:description" content="An unofficial log of BermudAir's six aircraft: where each one is, how the schedule is holding up, and what actually flew.">
@@ -36,37 +36,34 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Band and opening lines */
-/* Hero. The pink band carries the name and the report card, and a navy strip under it lines up the six aircraft. The band is pink in both themes, so the colours used on it are fixed. */
+/* Hero. A pink bar for the sections, a picture with the name set on its sky, the report card on a pink band, then a navy strip that lines up the six aircraft. It looks the same in both themes, so its colours are fixed. */
 .mast{background:var(--pink);color:var(--onpink);--rule:color-mix(in srgb,var(--onpink) 32%,transparent);--h-ok:#7ad7a2;--h-bad:#ff9085;--h-acc:#79d6dd;--h-idle:#aab3bf}
-/* The photo carries the name on its left sky. Its text colours are fixed, because the picture is the same in both themes. */
-.photo{position:relative;background:var(--onpink);color:var(--onscore);--rule:rgba(253,244,243,.38)}
-.photo img{display:block;width:100%;height:clamp(330px,37vw,480px);object-fit:cover;object-position:62% 58%}
-.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(29,43,58,.84),rgba(29,43,58,.55) 36%,rgba(29,43,58,0) 62%),linear-gradient(180deg,rgba(29,43,58,.6),rgba(29,43,58,0) 28%)}
-.photo .top,.photo .lead{position:absolute;left:0;right:0;z-index:1}
-.photo .top{top:0}
-.photo .lead{top:50%;transform:translateY(-44%)}
-.mast nav{display:flex;flex-wrap:wrap;gap:2px 22px;font-size:14px;font-weight:500;padding:12px 0 10px;border-bottom:1px solid var(--rule)}
-.mast nav a{color:inherit;text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
-.mast nav a:hover{border-bottom-color:currentColor} .mast a:focus-visible{outline-color:currentColor}
-.lead h1{font-size:clamp(40px,6vw,76px);line-height:.98;letter-spacing:-.015em;max-width:14ch}
-.dek{font-size:clamp(16px,1.45vw,19px);line-height:1.45;max-width:40ch;margin-top:18px}
-.card{padding-top:18px;padding-bottom:22px}
-.score{display:grid;grid-template-columns:auto minmax(200px,1fr) minmax(260px,1.15fr);gap:8px 52px;align-items:end;border-top:3px solid var(--onpink);padding-top:10px}
-.score .lab{grid-column:1/-1}
-.score .lab,.lineup .cap{display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:space-between;align-items:baseline;font-size:13px}
-.score .lab b,.lineup .cap b{font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.mast nav{display:flex;flex-wrap:wrap;gap:2px 22px;font-size:14px;font-weight:500;padding:10px 0 9px}
+.mast nav a{color:var(--onpink);text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
+.mast nav a:hover{border-bottom-color:currentColor} .mast a:focus-visible{outline-color:var(--onpink)}
+.photo{position:relative;display:grid;align-items:center;min-height:clamp(340px,30.5vw,600px);background:var(--onpink);color:var(--onscore);overflow:hidden}
+.photo .pic{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 85%}
+.photo::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,color-mix(in srgb,var(--onpink) 86%,transparent),color-mix(in srgb,var(--onpink) 58%,transparent) 36%,transparent 62%)}
+.photo .wrap{position:relative;z-index:2;width:100%;padding-top:36px;padding-bottom:40px}
+.photo h1{font-size:clamp(40px,6.2vw,78px);line-height:.98;letter-spacing:-.015em;max-width:7em}
+.dek{font-size:clamp(17px,1.55vw,20px);line-height:1.45;max-width:42ch;margin-top:18px}
+.credit{position:absolute;z-index:2;right:12px;bottom:8px;font-size:11px;opacity:.85;text-shadow:0 0 6px var(--onpink)}
+.score{display:grid;grid-template-columns:auto minmax(200px,1fr) minmax(250px,330px);gap:14px 48px;align-items:center}
+.wrap.score{padding-top:16px;padding-bottom:18px}
+.score .lab,.lineup .cap b{font-size:13px;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
 .score a{color:inherit}
-.score .now{display:flex;align-items:flex-end;gap:20px}
-.score .grade{font:700 clamp(84px,8.5vw,116px)/.8 var(--display);font-variant-numeric:lining-nums;min-width:.62em}
-.score .det{display:grid;gap:3px;font-size:14px;line-height:1.35;padding-bottom:2px} .score .det b{font:700 28px/1.05 var(--display);font-variant-numeric:lining-nums}
+.score .now{display:flex;align-items:center;gap:18px}
+.score .grade{font:700 clamp(84px,8.5vw,112px)/.8 var(--display);font-variant-numeric:lining-nums;min-width:.62em}
+.score .det{display:grid;gap:2px;font-size:14px;line-height:1.35} .score .det b{font:700 28px/1.05 var(--display);font-variant-numeric:lining-nums}
 .meter{height:10px;background:var(--rule)} .meter i{display:block;height:100%;width:0;background:var(--onpink)}
 .scale{display:grid;grid-template-columns:5fr 1fr 1fr 1fr 1fr 1fr;font-size:11px;font-weight:600;line-height:1}
 .scale span{border-left:1px solid var(--onpink);padding:5px 0 0 4px}
 .parts{margin:0;font-size:14px} .parts div{display:flex;gap:12px;justify-content:space-between;padding:6px 0;border-top:1px solid var(--rule)}
+.parts div:first-child{border-top:0}
 .parts dt,.parts dd{margin:0} .parts dd{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lineup{background:var(--onpink);color:var(--onscore)}
 .lineup .wrap{padding-top:14px;padding-bottom:18px}
-.lineup .cap{margin-bottom:12px}
+.lineup .cap{display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:12px}
 .ships{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 18px}
 .ship{display:grid;gap:3px;align-content:start;padding-top:9px;border-top:3px solid var(--h-idle);color:inherit;text-decoration:none;font-size:13px;line-height:1.35}
 .ship .st{font-weight:600;color:var(--h-idle)}
@@ -78,12 +75,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .ship:hover .id b{text-decoration:underline;text-underline-offset:3px} .mast .ship:focus-visible{outline-color:var(--onscore);outline-offset:3px}
 .plane{scroll-margin-top:16px}
 @media (max-width:1000px){.ships{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:900px){.score{grid-template-columns:minmax(0,1fr);gap:12px;max-width:460px}}
-@media (max-width:760px){
-  .photo{background:var(--pink)} .photo img{height:230px;object-position:84% 55%}
-  .photo::after{inset:0 0 auto 0;height:230px;background:linear-gradient(180deg,rgba(29,43,58,.72),rgba(29,43,58,0) 60%)}
-  .photo .lead{position:static;transform:none;color:var(--onpink);padding-top:24px;padding-bottom:4px} .lead h1{max-width:none}
-}
+@media (max-width:980px){.score{grid-template-columns:auto minmax(0,1fr)} .parts{grid-column:1/-1}}
+@media (max-width:700px){.photo{display:block;min-height:0;background:var(--pink);color:var(--onpink)} .photo .pic{position:static;height:auto;aspect-ratio:16/9;object-position:90% 50%} .photo::before{display:none} .photo .wrap{padding-top:20px;padding-bottom:4px} .credit{position:static;padding:4px 12px 0;text-align:right;text-shadow:none}}
+@media (max-width:600px){.score{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){.ships{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .intro{padding-top:18px}
 .shot{margin:0 0 30px} .shot img{display:block;width:100%;height:clamp(120px,22vw,260px);object-fit:cover}
@@ -151,9 +145,10 @@ td.n,th.n{text-align:right;white-space:nowrap} #ground td,#xtab td:nth-child(-n+
 
 /* Listed versus flown */
 .cmptop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:24px 40px;align-items:start;margin-bottom:36px}
-.cmptop .sum{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:0} .cmptop .tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}
+.cmptop .sum{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:0}
+.cmptop .tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}
 .cmpfig{margin:0} .cmpfig img{display:block;width:100%;height:auto}
-@media (max-width:900px){.cmptop .sum{grid-template-columns:repeat(2,minmax(0,1fr))} .cmptop .sum.s3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.cmptop .sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.cmptop{grid-template-columns:minmax(0,1fr)}}
 .days{display:flex;flex-wrap:wrap;gap:0 22px;margin-bottom:18px;border-bottom:1px solid var(--line)}
 .days button{font:500 14px var(--body);background:none;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;padding:6px 0 7px;margin-bottom:-1px;cursor:pointer}
@@ -181,21 +176,19 @@ td.n,th.n{text-align:right;white-space:nowrap} #ground td,#xtab td:nth-child(-n+
 </head>
 <body>
 <header class="mast">
+<div class="wrap"><nav aria-label="Sections"><a href="#fleet">Fleet</a><a href="#stats">Punctuality</a><a href="#compare">Listed and flown</a><a href="#extra">Extra flying</a><a href="#about">Notes</a><a href="#headlines">Headlines</a></nav></div>
 <div class="photo">
-  <img src="img/airliner-over-the-shore.jpg" width="2400" height="1029" fetchpriority="high" alt="Illustration: a white twin-engine airliner coming in low over a pink beach and pastel houses at dusk">
-  <div class="wrap top"><nav aria-label="Sections"><a href="#fleet">Fleet</a><a href="#stats">Punctuality</a><a href="#compare">Listed and flown</a><a href="#extra">Extra flying</a><a href="#about">Notes</a><a href="#headlines">Headlines</a></nav></div>
-  <div class="wrap lead">
+  <img class="pic" src="img/jet-over-the-beach.jpg" width="2400" height="1029" alt="Illustration: a plain white regional jet on approach over a pink-sand beach and pastel houses at dusk">
+  <p class="credit">Illustration</p>
+  <div class="wrap">
     <h1>BermudAir fleet tracker</h1>
     <p class="dek">An unofficial log of BermudAir's six aircraft: where each one is, how the schedule is holding up, and what actually flew. It is not affiliated with BermudAir.</p>
   </div>
 </div>
-<div class="wrap card">
-  <div class="score">
-    <p class="lab"><b>Current score</b><a href="#scoring">How it is scored</a></p>
-    <div class="now"><span class="grade" id="grade"></span><span class="det"><b id="pts"></b><span id="scoren"></span></span></div>
-    <div aria-hidden="true"><div class="meter"><i id="meter"></i></div><div class="scale"><span>F</span><span>E</span><span>D</span><span>C</span><span>B</span><span>A+</span></div></div>
-    <dl class="parts"><div><dt>Listed flights that ran</dt><dd id="ranp"></dd></div><div><dt>Arrivals marked on time</dt><dd id="otp"></dd></div></dl>
-  </div>
+<div class="wrap score">
+  <div class="now"><span class="grade" id="grade"></span><span class="det"><span class="lab">Current score</span><b id="pts"></b><span id="scoren"></span><a href="#scoring">How it is scored</a></span></div>
+  <div aria-hidden="true"><div class="meter"><i id="meter"></i></div><div class="scale"><span>F</span><span>E</span><span>D</span><span>C</span><span>B</span><span>A+</span></div></div>
+  <dl class="parts"><div><dt>Listed flights that ran</dt><dd id="ranp"></dd></div><div><dt>Arrivals marked on time</dt><dd id="otp"></dd></div></dl>
 </div>
 <div class="lineup"><div class="wrap">
   <p class="cap"><b>The six aircraft</b><span id="lineupn"></span></p>
@@ -235,7 +228,7 @@ td.n,th.n{text-align:right;white-space:nowrap} #ground td,#xtab td:nth-child(-n+
 <section id="stats">
 <div class="head"><h2>On time, late, cancelled</h2><p class="lede">Counted from the labels on BermudAir's own flight status list, such as Cancelled, Arrived late and Arrived. Rates use only the <span id="fulldays"></span> days where the whole day's list was captured after the day had finished.</p></div>
 <div class="cmptop">
-  <figure class="cmpfig"><img src="img/empty-gate-at-dawn.jpg" width="1200" height="800" loading="lazy" alt="Illustration: an empty airport gate at dawn, rows of seats and a wall clock, with a white airliner parked outside the window"></figure>
+  <figure class="cmpfig"><img src="img/empty-gate-at-dawn.jpg" width="1200" height="800" loading="lazy" alt="Illustration: an empty airport gate at dawn with rows of navy seats, a wall clock and a white airliner outside the window"></figure>
   <div class="tiles" id="tiles"></div>
 </div>
 <div class="two">
@@ -266,7 +259,7 @@ td.n,th.n{text-align:right;white-space:nowrap} #ground td,#xtab td:nth-child(-n+
 <section id="extra">
 <div class="head"><h2>Extra flying</h2><p class="lede">Flights these aircraft made outside the commercial listing: positioning flights that move an empty plane, and extra or recovery flights. A flight is here when Flightradar24 shows it under a 2T9xx number, which BermudAir uses for non-scheduled flights, or when it is on a route that appears on none of the captured lists.</p></div>
 <div class="cmptop">
-  <figure class="cmpfig"><img src="img/empty-cabin.jpg" width="1200" height="800" loading="lazy" alt="Illustration: an empty airliner cabin with rows of navy seats, and the sea outside the windows"></figure>
+  <figure class="cmpfig"><img src="img/empty-cabin-over-the-sea.jpg" width="1200" height="800" loading="lazy" alt="Illustration: an empty airliner cabin with rows of navy seats and the sea outside the windows"></figure>
   <div class="sum s3" id="xsum"></div>
 </div>
 <div class="tw"><table id="xtab"></table></div>
