@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BermudAir fleet tracker</title>
-<meta name="claude:search" content="An unofficial tracker for BermudAir's six aircraft. It shows each plane's tail number, name and last known airport on a map, on-time, late and cancelled figures by day and route, and a day-by-day comparison of the airline's listed flights with the legs that were actually tracked. It is laid out as a ruled sheet under a Bermuda pink band, with a chart-style map.">
+<meta name="claude:search" content="An unofficial tracker for BermudAir's six aircraft. It shows each plane's tail number, name and last known airport on a map, on-time, late and cancelled figures by day and route, and a day-by-day comparison of the airline's listed flights with the legs that were actually tracked. It opens with a Bermuda pink hero that shows the current score as a letter grade and a line-up of the six aircraft, then runs as a ruled sheet with a chart-style map.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="BermudAir fleet tracker">
 <meta property="og:description" content="An unofficial log of BermudAir's six aircraft: where each one is, how the schedule is holding up, and what actually flew.">
@@ -36,20 +36,44 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Band and opening lines */
-.mast{background:var(--pink);color:var(--onpink)}
-.mast .wrap{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px}
-.mast .name{display:grid;gap:8px}
-.score{display:grid;grid-template-columns:auto auto;grid-template-areas:"lab lab" "grade det";gap:0 14px;align-items:center;background:var(--onpink);color:var(--onscore);padding:9px 16px 11px}
-.score .lab{grid-area:lab;font-size:12px;font-weight:500;opacity:.85}
-.score .grade{grid-area:grade;font:700 50px/1 var(--display);font-variant-numeric:lining-nums;min-width:1ch;text-align:center;padding-bottom:4px}
-.score .det{grid-area:det;display:grid;font-size:13px;line-height:1.4} .score .det b{font-size:15px;font-weight:600}
-.score a{color:inherit} .score a:focus-visible{outline-color:var(--onscore)}
-.mast nav{display:flex;flex-wrap:wrap;gap:2px 22px;font-size:14px;font-weight:500}
+/* Hero. The pink band carries the name and the report card, and a navy strip under it lines up the six aircraft. The band is pink in both themes, so the colours used on it are fixed. */
+.mast{background:var(--pink);color:var(--onpink);--rule:color-mix(in srgb,var(--onpink) 32%,transparent);--h-ok:#7ad7a2;--h-bad:#ff9085;--h-acc:#79d6dd;--h-idle:#aab3bf}
+.mast nav{display:flex;flex-wrap:wrap;gap:2px 22px;font-size:14px;font-weight:500;padding:12px 0 10px;border-bottom:1px solid var(--rule)}
 .mast nav a{color:var(--onpink);text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
 .mast nav a:hover{border-bottom-color:currentColor} .mast a:focus-visible{outline-color:var(--onpink)}
-.band{background:var(--line)} .band img{display:block;width:100%;height:clamp(110px,23vw,300px);object-fit:cover}
-.intro{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:10px 40px;align-items:start;padding-top:20px}
-.stand{font-size:17px;line-height:1.5;max-width:58ch}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,372px);gap:32px 64px;align-items:end;padding:36px 0 34px}
+.lead h1{font-size:clamp(40px,6.4vw,80px);line-height:.98;letter-spacing:-.015em}
+.dek{font-size:clamp(17px,1.55vw,20px);line-height:1.45;max-width:44ch;margin-top:20px}
+.score{display:grid;gap:12px;border-top:3px solid var(--onpink);padding-top:10px}
+.score .lab,.lineup .cap{display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:space-between;align-items:baseline;font-size:13px}
+.score .lab b,.lineup .cap b{font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.score a{color:inherit}
+.score .now{display:flex;align-items:flex-end;gap:20px}
+.score .grade{font:700 clamp(104px,11vw,152px)/.8 var(--display);font-variant-numeric:lining-nums;min-width:.62em}
+.score .det{display:grid;gap:3px;font-size:14px;line-height:1.35;padding-bottom:2px} .score .det b{font:700 28px/1.05 var(--display);font-variant-numeric:lining-nums}
+.meter{height:10px;background:var(--rule)} .meter i{display:block;height:100%;width:0;background:var(--onpink)}
+.scale{display:grid;grid-template-columns:5fr 1fr 1fr 1fr 1fr 1fr;font-size:11px;font-weight:600;line-height:1}
+.scale span{border-left:1px solid var(--onpink);padding:5px 0 0 4px}
+.parts{margin:0;font-size:14px} .parts div{display:flex;gap:12px;justify-content:space-between;padding:6px 0;border-top:1px solid var(--rule)}
+.parts dt,.parts dd{margin:0} .parts dd{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lineup{background:var(--onpink);color:var(--onscore)}
+.lineup .wrap{padding-top:14px;padding-bottom:18px}
+.lineup .cap{margin-bottom:12px}
+.ships{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 18px}
+.ship{display:grid;gap:3px;align-content:start;padding-top:9px;border-top:3px solid var(--h-idle);color:inherit;text-decoration:none;font-size:13px;line-height:1.35}
+.ship .st{font-weight:600;color:var(--h-idle)}
+.ship.is-ok{border-top-color:var(--h-ok)} .ship.is-bad{border-top-color:var(--h-bad)} .ship.is-acc{border-top-color:var(--h-acc)}
+.ship.is-ok .st{color:var(--h-ok)} .ship.is-bad .st{color:var(--h-bad)} .ship.is-acc .st{color:var(--h-acc)}
+.ship .id{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
+.ship .id b{font-size:17px;font-weight:600;letter-spacing:.03em;white-space:nowrap} .ship .id i{font:italic 600 16px var(--display);white-space:nowrap}
+.ship .loc{display:grid} .ship .loc b{font-weight:500} .ship .loc > span{opacity:.8} .nb{white-space:nowrap}
+.ship:hover .id b{text-decoration:underline;text-underline-offset:3px} .mast .ship:focus-visible{outline-color:var(--onscore);outline-offset:3px}
+.plane{scroll-margin-top:16px}
+@media (max-width:1000px){.ships{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px){.lead{grid-template-columns:minmax(0,1fr);padding:28px 0} .score{max-width:440px}}
+@media (max-width:520px){.ships{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.intro{padding-top:18px}
+.shot{margin:0 0 30px} .shot img{display:block;width:100%;height:clamp(120px,22vw,260px);object-fit:cover}
 .checked{font-size:14px;color:var(--muted)} .checked b{color:var(--ink);font-weight:600} .checked .stale{color:var(--bad)}
 section{margin-top:56px;border-top:1px solid var(--ink);padding-top:16px}
 .intro + section{margin-top:26px}
@@ -139,26 +163,34 @@ td.n,th.n{text-align:right;white-space:nowrap} #ground td,#xtab td:nth-child(-n+
 </head>
 <body>
 <header class="mast"><div class="wrap">
-  <div class="name">
-    <h1>BermudAir fleet tracker</h1>
-    <nav aria-label="Sections"><a href="#fleet">Fleet</a><a href="#stats">Punctuality</a><a href="#compare">Listed and flown</a><a href="#extra">Extra flying</a><a href="#about">Notes</a><a href="#headlines">Headlines</a></nav>
+  <nav aria-label="Sections"><a href="#fleet">Fleet</a><a href="#stats">Punctuality</a><a href="#compare">Listed and flown</a><a href="#extra">Extra flying</a><a href="#about">Notes</a><a href="#headlines">Headlines</a></nav>
+  <div class="lead">
+    <div>
+      <h1>BermudAir fleet tracker</h1>
+      <p class="dek">An unofficial log of BermudAir's six aircraft: where each one is, how the schedule is holding up, and what actually flew. It is not affiliated with BermudAir.</p>
+    </div>
+    <div class="score">
+      <p class="lab"><b>Current score</b><a href="#scoring">How it is scored</a></p>
+      <div class="now"><span class="grade" id="grade"></span><span class="det"><b id="pts"></b><span id="scoren"></span></span></div>
+      <div aria-hidden="true"><div class="meter"><i id="meter"></i></div><div class="scale"><span>F</span><span>E</span><span>D</span><span>C</span><span>B</span><span>A+</span></div></div>
+      <dl class="parts"><div><dt>Listed flights that ran</dt><dd id="ranp"></dd></div><div><dt>Arrivals marked on time</dt><dd id="otp"></dd></div></dl>
+    </div>
   </div>
-  <div class="score">
-    <span class="lab">Current score</span>
-    <span class="grade" id="grade"></span>
-    <span class="det"><b id="pts"></b><span id="scoren"></span><a href="#scoring">How it is scored</a></span>
-  </div>
-</div></header>
-<div class="band"><img src="img/six-aircraft-on-the-apron.jpg" width="2000" height="627" alt="Illustration: six white airliners parked in a row on an apron beside turquoise water, seen from above"></div>
+</div>
+<div class="lineup"><div class="wrap">
+  <p class="cap"><b>The six aircraft</b><span id="lineupn"></span></p>
+  <div class="ships" id="ships"></div>
+</div></div>
+</header>
 <div class="wrap main">
 
 <div class="intro">
-  <p class="stand">An unofficial log of BermudAir's six aircraft: where each one is, how the schedule is holding up, and what actually flew. It is not affiliated with BermudAir.</p>
   <p class="checked">Positions checked <b id="asof"></b>, <span id="age"></span> <span id="snapnote">They are a snapshot from that time. The page is refreshed about once a day, so use each plane's live links for this minute's position.</span></p>
 </div>
 
 <section id="fleet">
 <div class="head"><h2>Where the planes are</h2><p class="lede">Last landing for each aircraft from FlightAware, set against the next flight BermudAir lists for it. A plane is out of position when its next listed flight starts from a different airport.</p></div>
+<figure class="shot"><img src="img/six-aircraft-on-the-apron.jpg" width="2000" height="627" loading="lazy" alt="Illustration: six white airliners parked in a row on an apron beside turquoise water, seen from above"></figure>
 <h3>Hours on the ground</h3>
 <div class="tw"><table id="ground"></table></div>
 <p class="fine">Hours since each aircraft last landed, counted to this minute from the last landing FlightAware recorded. Hours flown and days not flown cover <span id="winspan"></span>. Last landed is in Bermuda time.</p>
@@ -383,7 +415,7 @@ function renderCards(now) {
     const dropped = s.dropped.map(u => `${esc(u.f)} at ${u.t} on ${dayLabel(u.date)} is cancelled.`).join(' ');
     const cells = p.strip.map((n, i) => `<span class="${n ? 'f' : ''}${i === p.strip.length - 1 ? ' today' : ''}" style="${n ? 'opacity:' + (0.4 + 0.12 * Math.min(n, 5)) : ''}" title="${dayLabel(D.stripDays[i])}: ${n} legs">${n || ''}</span>`).join('');
     const code = p.reg.replace('-', '');
-    return `<article class="plane">
+    return `<article class="plane" id="p-${code}">
       <div class="top"><div><span class="tail">${p.reg}</span><span class="pname${p.name ? '' : ' none'}" title="${p.nameSrc ? 'Name source: ' + esc(p.nameSrc) : 'No name found in public sources'}">${p.name ? esc(p.name) : 'no name found'}</span></div><span class="pill ${cls}">${label}</span></div>
       <p class="small">${esc(p.type)}, ${p.legs} legs tracked since ${dayLabel(D.stripDays[0]).slice(4)}</p>
       <p>${where}</p>
@@ -484,12 +516,28 @@ function renderCompare() {
 }
 $('#days').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pick = b.dataset.d; renderCompare(); } });
 
-function tick() { const now = Date.now(); renderHeader(now); renderGround(now); renderCards(now); renderMap(now); }
+// The hero's line-up: one cell per aircraft, the ones that need attention first.
+function renderLineup(now) {
+  const items = D.fleet.map(p => ({ p, s: stateOf(p, now) })).sort((a, b) => ORDER[a.s.pos] - ORDER[b.s.pos]);
+  const count = {};
+  for (const { s } of items) count[s.pos] = (count[s.pos] || 0) + 1;
+  $('#lineupn').textContent = Object.keys(ORDER).sort((a, b) => ORDER[a] - ORDER[b]).filter(k => count[k]).map(k => count[k] + ' ' + POS[k][0].toLowerCase()).join(', ');
+  $('#ships').innerHTML = items.map(({ p, s }) => {
+    const [label, cls] = POS[s.pos];
+    const where = s.air ? [`${esc(city(s.air.frm))} to ${esc(city(s.air.to))}`, `due <span class="nb">${bda(Date.parse(s.air.arr), false)} Bermuda time</span>`]
+      : [esc(city(s.loc)) + (s.confirmed ? '' : ' (expected)'), `on the ground <span class="nb">${span(now - s.since)}</span>`];
+    return `<a class="ship is-${cls}" href="#p-${p.reg.replace('-', '')}"><span class="st">${label}</span><span class="id"><b>${p.reg}</b>${p.name ? `<i>${esc(p.name)}</i>` : ''}</span><span class="loc"><b>${where[0]}</b><span>${where[1]}</span></span></a>`;
+  }).join('');
+}
+function tick() { const now = Date.now(); renderHeader(now); renderLineup(now); renderGround(now); renderCards(now); renderMap(now); }
 function renderScore() {
   const s = D.score, a = new Date(s.frm + 'T12:00:00Z'), b = new Date(s.to + 'T12:00:00Z'), pct = (x, y) => Math.round(100 * x / y) + '%';
   const range = a.getUTCMonth() === b.getUTCMonth() ? `${a.getUTCDate()} to ${b.getUTCDate()} ${MO[b.getUTCMonth()]}` : `${a.getUTCDate()} ${MO[a.getUTCMonth()]} to ${b.getUTCDate()} ${MO[b.getUTCMonth()]}`;
   $('#grade').textContent = s.grade;
   $('#pts').textContent = s.pts + ' out of 100';
+  $('#meter').style.width = Math.max(0, Math.min(100, s.pts)) + '%';
+  $('#ranp').textContent = `${s.n - s.cancelled} of ${s.n}, ${pct(s.n - s.cancelled, s.n)}`;
+  $('#otp').textContent = `${s.ontime} of ${s.arrived}, ${pct(s.ontime, s.arrived)}`;
   $('#scoren').textContent = `${range}, ${s.n} flights listed`;
   $('#scorecalc').textContent = `Now: over ${range}, ${s.n - s.cancelled} of ${s.n} listed flights ran (${pct(s.n - s.cancelled, s.n)}) and ${s.ontime} of ${s.arrived} arrivals were on time (${pct(s.ontime, s.arrived)}). That gives ${s.pts}, which is ${/^[AEF]/.test(s.grade) ? 'an' : 'a'} ${s.grade}.`;
 }
