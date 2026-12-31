@@ -160,6 +160,7 @@ td.n,th.n{text-align:right;white-space:nowrap} #ground td,#xtab td:nth-child(-n+
 .cmptop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:24px 40px;align-items:start;margin-bottom:36px}
 .cmptop .sum{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:0}
 .cmptop .tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}
+.sofar{border-top:1px solid var(--line);margin-top:18px;padding-top:10px;font-size:14px} .sofar .k{font-weight:600} .sofar:empty{display:none}
 .cmpfig{margin:0} .cmpfig img{display:block;width:100%;height:auto}
 @media (max-width:900px){.cmptop .sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.cmptop{grid-template-columns:minmax(0,1fr)}}
@@ -242,7 +243,7 @@ td.n,th.n{text-align:right;white-space:nowrap} #ground td,#xtab td:nth-child(-n+
 <div class="head"><h2>On time, late, cancelled</h2><p class="lede">Counted from the labels on BermudAir's own flight status list, such as Cancelled, Arrived late and Arrived. Rates use only the <span id="fulldays"></span> days where the whole day's list was captured after the day had finished.</p></div>
 <div class="cmptop">
   <figure class="cmpfig"><img src="img/empty-gate-at-dawn.jpg" width="1200" height="800" loading="lazy" alt="Illustration: an empty airport gate at dawn with rows of navy seats, a wall clock and a white airliner outside the window"></figure>
-  <div class="tiles" id="tiles"></div>
+  <div><div class="tiles" id="tiles"></div><p class="sofar" id="sofar"></p></div>
 </div>
 <div class="two">
   <div class="stack">
@@ -510,6 +511,19 @@ function renderStats() {
     tile(`${T.arrived_ontime} of ${arr}`, 'ok', 'Arrived on time', `${pct(T.arrived_ontime, arr)} of the flights the website marked as arrived`) +
     tile(pct(T.arrived_late, arr), 'late', 'Arrived late', `${T.arrived_late} of ${arr} arrivals carried the "Arrived late" label`) +
     tile(mins(S.median), 'late', 'Typical takeoff delay', `Median of ${S.n} tracked departures. ${S.over60} left over an hour late, ${S.over180} over three hours. Longest: ${mins(S.worst)}.`);
+  // The day still in progress and any cancellations already posted for later days. Neither is in the four figures yet.
+  const prog = D.days.filter(d => d.list === 'In progress').pop(), ahead = D.days.filter(d => d.list === 'Schedule only' && d.cancelled);
+  const nowBda = new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10), lines = [];
+  if (prog) {
+    const bits = [`${prog.n} listed`, `${prog.cancelled} cancelled`];
+    if (prog.late) bits.push(`${prog.late} late or delayed`);
+    if (prog.ontime) bits.push(`${prog.ontime} arrived on time`);
+    if (prog.other) bits.push(`${prog.other} yet to finish`);
+    const read = D.listRead ? ` List read at ${D.listRead.slice(11, 16)} Bermuda time` + (D.listRead.slice(0, 10) === prog.date ? '.' : ` on ${dayLabel(D.listRead.slice(0, 10))}.`) : '';
+    lines.push(`<span class="k">${prog.date === nowBda ? 'Today so far, ' : ''}${dayLabel(prog.date)}${prog.date === nowBda ? '' : ', as last read'}:</span> ${bits.join(', ')}.${read} These join the figures above once the day is complete.`);
+  }
+  ahead.forEach(d => lines.push(`<span class="k">${dayLabel(d.date)}:</span> ${d.cancelled} of ${d.n} already cancelled.`));
+  $('#sofar').innerHTML = lines.join('<br>');
   const DAYS = D.days.slice(-14), top = Math.max(...DAYS.map(d => d.n)), U = 11;
   $('#cols').style.setProperty('--n', DAYS.length); $('#xl').style.setProperty('--n', DAYS.length);
   $('#cols').style.height = (top * U + 26) + 'px';

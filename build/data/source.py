@@ -14,6 +14,7 @@ _STATE = json.loads(_read("state.json"))
 CHECKED_UTC = _STATE["checked_utc"]   # when FlightAware was last read
 LIST_TYPE = _STATE["list_type"]       # how complete each day's list was when captured
 LEG_TIMES = _STATE["leg_times"]       # later-leg departure times where the website showed them
+LIST_READ = _STATE.get("list_read_ast", "")   # when the status list was last read, Bermuda time
 PLANNED = _STATE["planned"]           # flights filed or under way at the last check, for an estimated position
 LOG = _read("status_log.txt")
 TRACKED = _read("tracked_legs.txt")

@@ -58,6 +58,7 @@ def status(path):
         d, sched, flight, frm, to, st, via, ac = line.split("|")
         rows[(d, flight, frm)] = [d, sched, flight, frm, to, st, via, ac]
     state = load_state()
+    state["list_read_ast"] = cap["updated_ast"]    # when the status list was last read, Bermuda time
     added = changed = kept_final = 0
     seen_dates = set()
     for f in cap["flights"]:

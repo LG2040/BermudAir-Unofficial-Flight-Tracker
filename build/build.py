@@ -330,7 +330,7 @@ score = dict(grade=_grade, pts=_pts, frm=min(d["date"] for d in _win), to=_last,
 
 land = json.load(open("data/land.json"))
 DATA = dict(
-    checked=S.CHECKED_UTC,
+    checked=S.CHECKED_UTC, listRead=S.LIST_READ,
     airports={k: dict(city=v[0], lat=v[1], lon=v[2], off=v[3]) for k, v in S.AIRPORTS.items()},
     map=dict(W=land["W"], H=land["H"], k=land["k"], tx=land["tx"], ty=land["ty"]),
     fleet=fleet, stripDays=strip_days, network=network,

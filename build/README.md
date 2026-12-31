@@ -41,7 +41,7 @@ If a page will not load, skip that step, keep the rest, and say so. Never guess 
 }
 ```
 
-- `updated_ast` is the "Updated" time printed on the page, in Bermuda time.
+- `updated_ast` is the "Updated" time printed on the page, in Bermuda time. It is kept as the time the list was last read and shown in the "today so far" line under the headline figures.
 - `date` is the date on the tab. `sched` is the scheduled departure, local at the origin.
 - `from`, `to` and `via` are airport codes, shown in brackets on the page.
 - `status` is the label exactly as shown: Cancelled, Arrived, Arrived late, Arriving late, Delayed, Diverted, Check details, On time.
