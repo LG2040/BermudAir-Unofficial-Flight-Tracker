@@ -22,6 +22,14 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--body)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 .main{padding-bottom:64px}
+/* Disclaimer. A navy band that closes the page the way the aircraft strip closes the hero. Fixed colours, the same in both themes. */
+.legal{background:var(--onpink);color:var(--onscore);padding:28px 0 40px}
+.legal .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:10px 40px;align-items:start}
+.legal h2{font-size:20px}
+.legal p{font-size:13px;line-height:1.6;max-width:80ch;margin-bottom:10px;color:color-mix(in srgb,var(--onscore) 86%,transparent)}
+.legal p:last-child{margin-bottom:0}
+.legal a{color:var(--onscore)} .legal a:focus-visible{outline-color:var(--onscore)}
+@media (max-width:760px){.legal .wrap{grid-template-columns:minmax(0,1fr)}}
 h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.15;margin:0;text-wrap:balance;font-variant-numeric:lining-nums}
 h1{font-size:clamp(26px,3.4vw,36px)} h2{font-size:28px} h3{font-size:19px;margin-bottom:10px}
 p{margin:0}
@@ -302,6 +310,17 @@ td.n,th.n{text-align:right;white-space:nowrap} #ground td,#xtab td:nth-child(-n+
 </div>
 </section>
 </div>
+
+<footer class="legal" id="disclaimer"><div class="wrap">
+<h2>Disclaimer</h2>
+<div>
+<p>This is an independent, unofficial page. It is not affiliated with, endorsed by or sponsored by BermudAir, or by any airport, tracking service or news publisher named on it. Company names, flight numbers and aircraft names belong to their owners and appear here only to identify them.</p>
+<p>The information comes from public sources: BermudAir's flight status page, FlightAware and Flightradar24. It is collected at set times, not live, so it can be incomplete, out of date or wrong. The score, grade and statistics are this page's own calculations from that information, using the method described under <a href="#about">Notes and sources</a>. They are an opinion based on the data shown, not an official rating.</p>
+<p>Nothing here is travel advice. Do not use this page to decide whether or when to travel, and always check your flight with the airline. The page is provided as is, without warranty of any kind. To the extent the law allows, no liability is accepted for any loss that comes from relying on it.</p>
+<p>The pictures are AI-generated illustrations. They do not show BermudAir's aircraft, staff or airports. Headlines link to the original publishers, who own their articles.</p>
+<p>If you believe something here is wrong, please <a href="https://github.com/LG2040/BermudAir-Unofficial-Flight-Tracker/issues">report it on the project's GitHub page</a> so it can be checked and corrected.</p>
+</div>
+</div></footer>
 
 <script id="data" type="application/json">__DATA_JSON__</script>
 <script>
