@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BermudAir fleet tracker</title>
+<meta name="claude:search" content="An unofficial tracker for BermudAir's six aircraft. It shows each plane's tail number, name and last known airport on a map, on-time, late and cancelled figures by day and route, and a day-by-day comparison of the airline's listed flights with the legs that were actually tracked. It is laid out as a ruled sheet under a Bermuda pink band, with a chart-style map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* A ruled operations sheet: one flat Bermuda pink band across the top, then sections divided by hairlines on plain paper. No boxes. Navy ink, pink islands on turquoise water. */
+:root{--bg:#fdf4f3;--panel:#fdf4f3;--ink:#1d2b3a;--muted:#5e6976;--line:#e4cfd1;--pink:#ef9aa6;--onpink:#1d2b3a;--onscore:#fdf4f3;--accent:#0c7f8a;--sea:#d6eef0;--land:#f6c7cb;--ok:#2c7a47;--late:#b86200;--bad:#b3261e;--idle:#8a93a0;
+--display:"Playfair Display",Georgia,"Times New Roman",serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101d2c;--panel:#101d2c;--ink:#f3e8e6;--muted:#a3adb9;--line:#2b3a4c;--pink:#f3a3ae;--accent:#62c7cf;--sea:#0b2a36;--land:#5b3441;--ok:#5fc487;--late:#f0a342;--bad:#ff7466;--idle:#78818e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d2c;--panel:#101d2c;--ink:#f3e8e6;--muted:#a3adb9;--line:#2b3a4c;--pink:#f3a3ae;--accent:#62c7cf;--sea:#0b2a36;--land:#5b3441;--ok:#5fc487;--late:#f0a342;--bad:#ff7466;--idle:#78818e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.main{padding-bottom:64px}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.15;margin:0;text-wrap:balance;font-variant-numeric:lining-nums}
+h1{font-size:clamp(26px,3.4vw,36px)} h2{font-size:28px} h3{font-size:19px;margin-bottom:10px}
+p{margin:0}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-variant-numeric:tabular-nums;white-space:nowrap} .muted{color:var(--muted)} .small{font-size:13px;color:var(--muted)}
+.fine{font-size:13px;color:var(--muted);max-width:80ch;margin-top:10px}
+.ok{color:var(--ok)} .late{color:var(--late)} .bad{color:var(--bad)} .idle{color:var(--idle)} .acc{color:var(--accent)}
+.pill{display:inline-block;white-space:nowrap;font-weight:500;color:var(--ink)}
+.pill::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--idle);vertical-align:1px}
+.pill.ok::before{background:var(--ok)} .pill.late::before{background:var(--late)} .pill.bad::before{background:var(--bad)} .pill.acc::before{background:var(--accent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Band and opening lines */
+.mast{background:var(--pink);color:var(--onpink)}
+.mast .wrap{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px}
+.mast .name{display:grid;gap:8px}
+.score{display:grid;grid-template-columns:auto auto;grid-template-areas:"lab lab" "grade det";gap:0 14px;align-items:center;background:var(--onpink);color:var(--onscore);padding:9px 16px 11px}
+.score .lab{grid-area:lab;font-size:12px;font-weight:500;opacity:.85}
+.score .grade{grid-area:grade;font:700 50px/1 var(--display);font-variant-numeric:lining-nums;min-width:1ch;text-align:center;padding-bottom:4px}
+.score .det{grid-area:det;display:grid;font-size:13px;line-height:1.4} .score .det b{font-size:15px;font-weight:600}
+.score a{color:inherit} .score a:focus-visible{outline-color:var(--onscore)}
+.mast nav{display:flex;flex-wrap:wrap;gap:2px 22px;font-size:14px;font-weight:500}
+.mast nav a{color:var(--onpink);text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
+.mast nav a:hover{border-bottom-color:currentColor} .mast a:focus-visible{outline-color:var(--onpink)}
+.intro{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:10px 40px;align-items:start;padding-top:20px}
+.stand{font-size:17px;line-height:1.5;max-width:58ch}
+.checked{font-size:14px;color:var(--muted)} .checked b{color:var(--ink);font-weight:600} .checked .stale{color:var(--bad)}
+section{margin-top:56px;border-top:1px solid var(--ink);padding-top:16px}
+.intro + section{margin-top:26px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:6px 40px;align-items:baseline;margin-bottom:26px}
+.lede{color:var(--muted);max-width:68ch}
+@media (max-width:760px){.intro,.head{grid-template-columns:minmax(0,1fr)}}
+
+/* Tables */
+.tw{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{font:500 13px var(--body);color:var(--muted);text-align:left;padding:6px 16px 7px 0;border-bottom:1px solid var(--ink);white-space:nowrap;vertical-align:bottom}
+td{padding:8px 16px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap} #ground td,#xtab td:nth-child(-n+3){white-space:nowrap} th:last-child,td:last-child{padding-right:0}
+.bar{display:inline-block;height:8px;background:var(--bad);vertical-align:1px;margin-right:8px}
+.track{display:inline-block;width:44px;height:8px;background:var(--line);vertical-align:1px;margin-right:8px} .track span{display:block;height:100%;background:var(--bad)}
+.pc{display:inline-block;min-width:4.2ch;text-align:right}
+.grp td{font-weight:600;padding-top:16px}
+
+/* Fleet */
+.where{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:start;margin-top:36px}
+@media (max-width:900px){.where{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:901px){.map{position:sticky;top:12px}} .map svg{display:block;width:100%;height:auto}
+.map .sea{fill:var(--sea)} .map .land{fill:var(--land);stroke:var(--bg);stroke-width:1}
+.map .route{stroke:var(--accent);fill:none;stroke-linecap:round;opacity:.3}
+.map .filed{stroke:var(--accent);stroke-width:4;stroke-dasharray:4 12;fill:none;stroke-linecap:round}
+.map .apt{fill:var(--ink)} .map .aptl{font:500 23px var(--body);fill:var(--muted)}
+.map .pl circle{stroke:var(--bg);stroke-width:4} .map .pl rect{fill:var(--bg);stroke-width:2.5}
+.map .pl text{font:600 24px var(--body);fill:var(--ink)}
+.map .s-ok{fill:var(--ok);stroke:var(--ok)} .map .s-out{fill:var(--bad);stroke:var(--bad)} .map .s-air,.map .s-enroute{fill:var(--accent);stroke:var(--accent)} .map .s-none{fill:var(--idle);stroke:var(--idle)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);padding-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.plane{display:grid;gap:7px;padding:18px 0;border-top:1px solid var(--line)}
+.plane:first-child{border-top:0;padding-top:0}
+.plane .top{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between}
+.tail{font:600 19px var(--body);letter-spacing:.03em} .pname{font:italic 600 20px var(--display);margin-left:10px} .pname.none{font:400 14px var(--body);color:var(--muted)}
+.strip{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;width:min(100%,360px)}
+.strip span{height:18px;border:1px solid var(--line);font:500 11px/16px var(--body);text-align:center;color:var(--bg)}
+.strip .f{background:var(--accent);border-color:var(--accent)} .strip .today{border-style:dashed}
+.foot{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px}
+
+/* Figures and charts */
+.tiles,.sum{display:grid;gap:18px 32px;margin-bottom:36px}
+.tiles{grid-template-columns:repeat(4,minmax(0,1fr))} .sum{grid-template-columns:repeat(5,minmax(0,1fr))} .sum.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.tiles,.sum{grid-template-columns:repeat(2,minmax(0,1fr))} .sum.s3{grid-template-columns:minmax(0,1fr)}}
+.tile{border-top:1px solid var(--line);padding-top:10px}
+.tile .big{font:700 32px/1.1 var(--display);font-variant-numeric:lining-nums tabular-nums;color:var(--ink)} .tile .lab{font-weight:600;margin-top:4px} .tile .sub{font-size:13px;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px;align-items:start}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:36px} .block{margin-top:40px}
+.side{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 48px;align-items:start} .side .fine{margin-top:4px;max-width:40ch}
+@media (max-width:900px){.side{grid-template-columns:minmax(0,1fr)}}
+#routes{width:auto}
+.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-items:end;border-bottom:1px solid var(--ink);padding-top:6px}
+.daychart{min-width:500px} .col{display:flex;flex-direction:column-reverse} .col span{display:block;font:500 12px/1 var(--body);color:#fff;text-align:center;overflow:hidden}
+.seg-cancelled{background:var(--bad)} .seg-late{background:var(--late)} .seg-ontime{background:var(--ok)} .seg-other{background:var(--idle)}
+.col .tot{color:var(--muted);background:none;padding-bottom:4px}
+.xl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;font:500 12px/1.25 var(--body);text-align:center;padding-top:6px}
+.xl small{display:block;color:var(--muted);font:400 11px/1.2 var(--body)}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:12px} .key i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+#trend svg{display:block;width:100%;height:auto} #trend .grid{stroke:var(--line)} #trend .ax{font:11px var(--body);fill:var(--muted)} #trend .val{font:600 12px var(--body);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+#trend .ln{fill:none;stroke:var(--late);stroke-width:2.5} #trend .area{fill:var(--late);opacity:.13} #trend .pt{fill:var(--late);stroke:var(--bg);stroke-width:2} #trend .pt.part{fill:var(--bg);stroke:var(--late)}
+
+/* Listed versus flown */
+.days{display:flex;flex-wrap:wrap;gap:0 22px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.days button{font:500 14px var(--body);background:none;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;padding:6px 0 7px;margin-bottom:-1px;cursor:pointer}
+.days button:hover{color:var(--ink)}
+.days button[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--pink)}
+.days button .d{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bad);margin-left:6px;vertical-align:1px}
+#cmp .x td{background:color-mix(in srgb,var(--late) 9%,transparent)}
+#cmp .sw{color:var(--bad);font-weight:600}
+
+/* Notes */
+.about{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;font-size:14px} @media (max-width:900px){.about{grid-template-columns:minmax(0,1fr)}}
+.about ul{margin:0;padding-left:18px} .about li{margin:5px 0;max-width:62ch}
+
+/* Headlines */
+.news{list-style:none;margin:0;padding:0;columns:2;column-gap:40px}
+.news li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 12px;padding:11px 0;border-top:1px solid var(--line);break-inside:avoid}
+.news .when{color:var(--muted);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.news a{font-weight:500} .news p{margin-top:2px}
+@media (max-width:900px){.news{columns:1}}
+@media (max-width:480px){.wrap{padding:0 16px}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+  <div class="name">
+    <h1>BermudAir fleet tracker</h1>
+    <nav aria-label="Sections"><a href="#fleet">Fleet</a><a href="#stats">Punctuality</a><a href="#compare">Listed and flown</a><a href="#extra">Extra flying</a><a href="#about">Notes</a><a href="#headlines">Headlines</a></nav>
+  </div>
+  <div class="score">
+    <span class="lab">Current score</span>
+    <span class="grade" id="grade"></span>
+    <span class="det"><b id="pts"></b><span id="scoren"></span><a href="#scoring">How it is scored</a></span>
+  </div>
+</div></header>
+<div class="wrap main">
+
+<div class="intro">
+  <p class="stand">An unofficial log of BermudAir's six aircraft: where each one is, how the schedule is holding up, and what actually flew. It is not affiliated with BermudAir.</p>
+  <p class="checked">Positions checked <b id="asof"></b>, <span id="age"></span> <span id="snapnote">They are a snapshot from that time. The page is refreshed about once a day, so use each plane's live links for this minute's position.</span></p>
+</div>
+
+<section id="fleet">
+<div class="head"><h2>Where the planes are</h2><p class="lede">Last landing for each aircraft from FlightAware, set against the next flight BermudAir lists for it. A plane is out of position when its next listed flight starts from a different airport.</p></div>
+<h3>Hours on the ground</h3>
+<div class="tw"><table id="ground"></table></div>
+<p class="fine">Hours since each aircraft last landed, counted to this minute from the last landing FlightAware recorded. Hours flown and days not flown cover <span id="winspan"></span>. Last landed is in Bermuda time.</p>
+<div class="where">
+  <div class="map">
+    <svg id="map" viewBox="0 0 1000 1169" role="img" aria-label="Map of the western Atlantic and Caribbean showing where each BermudAir aircraft is">
+      <rect class="sea" width="1000" height="1169"/>
+      <path class="land" d="__LAND_PATH__"/>
+      <g id="m-routes"></g><g id="m-apts"></g><g id="m-planes"></g>
+    </svg>
+    <div class="legend">
+      <span><i style="background:var(--ok)"></i>In position</span>
+      <span><i style="background:var(--bad)"></i>Out of position</span>
+      <span><i style="background:var(--accent)"></i>Flying or repositioning</span>
+      <span>Lines: routes flown since <span id="since1"></span>, thicker when flown more often</span>
+    </div>
+  </div>
+  <div class="planes" id="cards"></div>
+</div>
+</section>
+
+<section id="stats">
+<div class="head"><h2>On time, late, cancelled</h2><p class="lede">Counted from the labels on BermudAir's own flight status list, such as Cancelled, Arrived late and Arrived. Rates use only the <span id="fulldays"></span> days where the whole day's list was captured after the day had finished.</p></div>
+<div class="tiles" id="tiles"></div>
+<div class="two">
+  <div class="stack">
+    <div><h3>Each day's listed flights</h3><div class="tw"><div class="daychart"><div class="cols" id="cols"></div><div class="xl" id="xl"></div></div></div>
+      <div class="key"><span><i class="seg-cancelled"></i>Cancelled</span><span><i class="seg-late"></i>Late or delayed</span><span><i class="seg-ontime"></i>Arrived on time</span><span><i class="seg-other"></i>No final status</span></div></div>
+    <div><h3>Average takeoff delay per day</h3><div id="trend"></div><p class="fine" id="trendn"></p></div>
+  </div>
+  <div><h3>Cancellation and on-time rate by period</h3><div class="tw"><table id="periods"></table></div>
+    <p class="fine">Weekly, monthly and inception figures count only days whose full list was captured. On-time rate is flights marked Arrived out of all flights marked as arrived.</p></div>
+</div>
+<div class="block"><h3>Routes with the most cancellations</h3>
+  <div class="side"><div class="tw"><table id="routes"></table></div>
+    <p class="fine">Both directions together, <span id="routespan"></span>. The three percentages are shares of the flights with a known outcome, so each row adds up to 100%. A flight that was diverted, or whose outcome was never posted, is listed but not counted.</p></div>
+</div>
+</section>
+
+<section id="compare">
+<div class="head"><h2>Website versus what flew</h2><p class="lede">Every flight BermudAir listed, checked against the legs FlightAware tracked for the six aircraft. It shows cancellations, planes swapped after the list was posted, and flights that ran without ever appearing on the list.</p></div>
+<div class="sum" id="sum"></div>
+<div class="days" id="days" role="group" aria-label="Day to compare"></div>
+<h3 id="cmph"></h3><p class="fine" id="cmpn" style="margin:0 0 10px"></p><div class="tw"><table id="cmp"></table></div>
+</section>
+
+<section id="extra">
+<div class="head"><h2>Extra flying</h2><p class="lede">Flights these aircraft made outside the commercial listing: positioning flights that move an empty plane, and extra or recovery flights. A flight is here when Flightradar24 shows it under a 2T9xx number, which BermudAir uses for non-scheduled flights, or when it is on a route that appears on none of the captured lists.</p></div>
+<div class="sum s3" id="xsum"></div>
+<div class="tw"><table id="xtab"></table></div>
+<p class="fine">Flight numbers could be checked for only some aircraft and dates, so this list is a minimum. Whether any of these flights carried passengers is not public. Takeoff times are local at the departure airport.</p>
+</section>
+
+<section id="about">
+<div class="head"><h2>Notes and sources</h2><p class="lede">This page is independent and is not affiliated with BermudAir or FlightAware. <span id="cover"></span></p></div>
+<div class="about">
+  <div><h3 id="scoring">How the score works</h3><ul>
+    <li>The score is out of 100. Half is the share of listed flights that were not cancelled. Half is the share of arrivals that BermudAir's own page marked Arrived, not Arrived late.</li>
+    <li>It covers the fully captured days in the seven days up to the latest one, so it moves as new days are added.</li>
+    <li>90 or more is A+, 80 to 89 is B, 70 to 79 is C, 60 to 69 is D, 50 to 59 is E, and below 50 is F.</li>
+    <li id="scorecalc"></li>
+  </ul></div>
+  <div><h3>Limits</h3><ul>
+    <li>Positions are the last landing FlightAware recorded when the page was last updated. The page is updated about once a day, so a plane may have moved since.</li>
+    <li>FlightAware's free history has gaps, mostly over open ocean. "No tracking found" means no record, which is not proof the flight did not run.</li>
+    <li>Takeoff delay is wheels-up time against the departure time shown on the website, so it includes taxi time.</li>
+    <li id="listcover"></li>
+    <li>Status labels are BermudAir's own. "Late or delayed" groups Arrived late, Arriving late and Delayed.</li>
+    <li>GOSLING is BermudAir's radio call sign for every flight. It is not the name of one plane.</li>
+  </ul></div>
+  <div><h3>Sources</h3><ul>
+    <li>Flight status lists: BermudAir's public flight status page, read once a day. Days before 31 Dec 2026 were captured by hand.</li>
+    <li>Tracked legs and positions: FlightAware, one page per aircraft (linked beside each plane).</li>
+    <li>Flight numbers for extra flying: Flightradar24 aircraft and flight pages.</li>
+    <li>Fleet list: <a href="https://www.flightradar24.com/data/airlines/2t-bma/fleet">Flightradar24</a>.</li>
+    <li>Names: <a href="https://www.royalgazette.com/transport/news/article/20261219/bermudair-makes-maiden-flight-to-turks-and-caicos/">Royal Gazette</a> (Sir John Swan), <a href="https://www.key.aero/article/island-vibes-bermudair">Key.aero</a> (Topsey, Willy), <a href="https://www.airdatanews.com/bermudair-takes-delivery-of-first-of-two-embraer-e190s/">Air Data News</a> (Niel Jones), <a href="https://www.airhistory.net/photo/828783/VQ-BLX">AirHistory.net</a> (XBTO). No name was found for VQ-BKZ.</li>
+  </ul></div>
+</div>
+</section>
+
+<section id="headlines">
+<div class="head"><h2>Headlines</h2><p class="lede">News coverage of BermudAir from the past month, newest first. Each link goes to the publisher. The one-line notes are ours. Compiled <span id="newsdate"></span>.</p></div>
+<ul class="news" id="news"></ul>
+</section>
+</div>
+
+<script id="data" type="application/json">__DATA_JSON__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const city = i => D.airports[i].city;
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const p2 = n => String(n).padStart(2, '0');
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const tileG = (big, cls, lab, sub) => `<div class="panel tile"><div class="big ${cls}">${big}</div><div class="lab">${lab}</div><div class="sub">${sub}</div></div>`;
+
+// Times are shown in Bermuda time (UTC-4) unless a line says local.
+function bda(ms, day = true) {
+  const d = new Date(ms - 4 * 3600e3);
+  const t = p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes());
+  return day ? `${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]}, ${t}` : t;
+}
+function dayLabel(iso) { const d = new Date(iso + 'T12:00:00Z'); return `${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]}`; }
+function span(ms) {
+  const m = Math.max(0, Math.round(ms / 60e3));
+  if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60);
+  return h < 48 ? `${h} h ${m % 60} min` : `${Math.floor(h / 24)} d ${h % 24} h`;
+}
+function mins(m) { return m < 60 ? m + ' min' : `${Math.floor(m / 60)} h ${p2(m % 60)}`; }
+
+// Where a plane is at a given moment: its last tracked landing, moved along any flight already filed at check time.
+function stateOf(p, now) {
+  let loc = p.at, since = Date.parse(p.sinceUTC), air = null, confirmed = true;
+  for (const L of p.planned) {
+    const dep = Date.parse(L.dep), arr = Date.parse(L.arr);
+    if (now >= dep && now < arr) { air = { ...L, pct: (now - dep) / (arr - dep) }; confirmed = false; break; }
+    if (now >= arr) { loc = L.to; since = arr; confirmed = false; }
+  }
+  const filed = p.planned.filter(L => Date.parse(L.dep) > now);
+  const finalLoc = filed.length ? filed[filed.length - 1].to : (air ? air.to : loc);
+  const ahead = p.upcoming.filter(u => Date.parse(u.depUTC) > now);
+  const next = ahead.find(u => u.st !== 'Cancelled') || null;
+  const dropped = ahead.filter(u => u.st === 'Cancelled' && (!next || u.depUTC < next.depUTC));
+  let pos = 'none';
+  if (air) pos = 'air';
+  else if (next) pos = loc === next.frm ? 'ok' : (finalLoc === next.frm ? 'enroute' : 'out');
+  return { loc, since, air, confirmed, filed, next, dropped, pos };
+}
+const POS = { ok: ['In position', 'ok'], out: ['Out of position', 'bad'], air: ['In the air', 'acc'], enroute: ['Repositioning', 'acc'], none: ['Nothing listed', 'idle'] };
+const ORDER = { out: 0, air: 1, enroute: 2, ok: 3, none: 4 };
+
+function renderHeader(now) {
+  const chk = Date.parse(D.checked), old = now - chk;
+  $('#asof').textContent = bda(chk) + ' Bermuda time';
+  $('#age').textContent = span(old) + ' ago.';
+  const n = $('#snapnote');
+  if (old > 3 * 3600e3) {
+    n.classList.add('stale');
+    n.textContent = `That is ${span(old)} old, so planes have probably moved. Use each plane's live links for this minute's position.`;
+  }
+}
+
+function renderGround(now) {
+  const rows = D.fleet.map(p => { const s = stateOf(p, now); return { p, s, h: s.air ? 0 : (now - s.since) / 3600e3 }; }).sort((a, b) => b.h - a.h);
+  const max = Math.max(...rows.map(r => r.h), 1);
+  $('#ground').innerHTML = `<thead><tr><th scope="col">Tail</th><th scope="col">Name</th><th scope="col">Where</th><th scope="col">Last landed</th><th scope="col">Hours on the ground</th><th scope="col" class="n">Hours flown</th><th scope="col" class="n">Days not flown</th></tr></thead><tbody>` +
+    rows.map(({ p, s, h }) => `<tr><td class="mono">${p.reg}</td><td>${p.name ? esc(p.name) : '<span class="muted">No name found</span>'}</td>
+      <td>${s.air ? 'In the air' : esc(city(s.loc))}${s.confirmed ? '' : ' <span class="muted">(expected)</span>'}</td><td class="mono">${s.air ? '' : bda(s.since)}</td>
+      <td>${s.air ? '<span class="muted">Flying now (estimate)</span>' : `<span class="bar" style="width:${Math.max(2, Math.round(120 * h / max))}px;background:var(--${h > 48 ? 'bad' : 'accent'})"></span><span class="mono">${Math.round(h)} h</span>`}</td>
+      <td class="n">${Math.round(p.flownMins / 60)} h</td><td class="n">${p.idleDays} of ${p.fullDays}</td></tr>`).join('') + '</tbody>';
+}
+
+function renderPeriods() {
+  const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '';
+  const lab = x => x.kind === 'day' ? dayLabel(x.label) : x.kind === 'week' ? 'Week of ' + dayLabel(x.label) : x.kind === 'month' ? MONTHS[+x.label.slice(5) - 1] + ' ' + x.label.slice(0, 4) : 'Since ' + dayLabel(x.label);
+  const head = { day: 'Daily', week: 'Weekly', month: 'Monthly', itd: 'Inception to date' };
+  let last = '', out = '';
+  const dayRows = D.periods.filter(x => x.kind === 'day').slice(-10), weekRows = D.periods.filter(x => x.kind === 'week').slice(-8);
+  for (const x of [...dayRows, ...weekRows, ...D.periods.filter(x => x.kind === 'month' || x.kind === 'itd')]) {
+    if (x.kind !== last) { out += `<tr class="grp"><td colspan="6">${head[x.kind]}</td></tr>`; last = x.kind; }
+    const rated = !x.note, sub = x.note || (x.kind === 'day' ? '' : x.days + ' days captured');
+    out += `<tr><td>${lab(x)}${sub ? ` <span class="muted" style="font-size:12px">${sub}</span>` : ''}</td><td class="n">${x.n}</td><td class="n">${x.cancelled}</td>
+      <td class="n">${rated ? `<span class="track"><span style="width:${Math.round(100 * x.cancelled / x.n)}%"></span></span><span class="pc">${pct(x.cancelled, x.n)}</span>` : '<span class="muted">not rated</span>'}</td>
+      <td class="n">${x.arrived || ''}</td><td class="n">${rated && x.arrived ? `<span style="white-space:nowrap">${pct(x.ontime, x.arrived)} <span class="muted">${x.ontime}/${x.arrived}</span></span>` : ''}</td></tr>`;
+  }
+  $('#periods').innerHTML = `<thead><tr><th scope="col">Period</th><th scope="col" class="n">Listed</th><th scope="col" class="n">Cancelled</th><th scope="col" class="n">Cancelled %</th><th scope="col" class="n">Arrived</th><th scope="col" class="n">On-time %</th></tr></thead><tbody>${out}</tbody>`;
+}
+
+function renderTrend() {
+  const T = D.trend.slice(-14), W = 560, H = 250, L = 40, Rm = 22, Tp = 28, B = 46;
+  const t0 = Date.parse(T[0].date), t1 = Date.parse(T[T.length - 1].date), top = Math.ceil(Math.max(...T.map(d => d.avg)));
+  const x = d => L + 14 + (W - L - Rm - 14) * (Date.parse(d) - t0) / (t1 - t0 || 1), y = v => Tp + (H - Tp - B) * (1 - v / top);
+  let g = '';
+  for (let v = 0; v <= top; v++) g += `<line x1="${L}" x2="${W - Rm + 10}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" class="ax">${v} h</text>`;
+  const pts = T.map(d => [x(d.date), y(d.avg)]);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const area = `${line} L${pts[pts.length - 1][0].toFixed(1)} ${y(0)} L${pts[0][0].toFixed(1)} ${y(0)} Z`;
+  const marks = T.map((d, i) => { const [px, py] = pts[i].map(n => n.toFixed(1)); return `<circle cx="${px}" cy="${py}" r="5" class="pt${d.list === 'Full' ? '' : ' part'}"/><text x="${px}" y="${(pts[i][1] - 11).toFixed(1)}" text-anchor="middle" class="val">${d.avg.toFixed(1)} h</text><text x="${px}" y="${H - B + 18}" text-anchor="middle" class="ax">${dayLabel(d.date).slice(0, -4)}</text><text x="${px}" y="${H - B + 33}" text-anchor="middle" class="ax">n=${d.n}</text>`; }).join('');
+  $('#trend').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Average takeoff delay in hours for each day">${g}<path d="${area}" class="area"/><path d="${line}" class="ln"/>${marks}</svg>`;
+  const w = a => a.reduce((s, d) => s + d.avg * d.n, 0) / a.reduce((s, d) => s + d.n, 0), a = w(T.slice(0, 2)), b = w(T.slice(-2));
+  $('#trendn').textContent = `Average over all ${D.delays.n} tracked departures: ${D.delays.avg.toFixed(1)} h. The last two days averaged ${b.toFixed(1)} h, ${b < a ? 'down from' : 'up from'} ${a.toFixed(1)} h on the first two. Delay is takeoff time against the departure time on the website, and n is the number of flights. Cancelled flights are not counted. The hollow point is a day with only part of the list.`;
+}
+
+function renderExtra() {
+  const X = D.extra, sure = X.filter(x => x.why !== 'route'), maybe = X.filter(x => x.why === 'route');
+  const hrs = a => (a.reduce((s, x) => s + x.mins, 0) / 60).toFixed(1), regs = [...new Set(sure.map(x => x.reg))];
+  const names = Object.fromEntries(D.fleet.map(p => [p.reg, p.name]));
+  $('#xsum').innerHTML = tileG(sure.length, 'acc', 'Confirmed extra flights', `${hrs(sure)} hours of flying, ${dayLabel(X[0].date)} to ${dayLabel(X[X.length - 1].date)}`) +
+    tileG(maybe.length, 'late', 'Possible extra flights', `${hrs(maybe)} hours, on routes that appear on no captured list`) +
+    tileG(`${regs.length} of ${D.fleet.length}`, 'acc', 'Aircraft used for them', regs.join(', '));
+  const WHY = { number: 'Flew under a 2T9xx number.', notlisted: 'Tracked, but not on that day\'s list.', route: 'Route appears on no captured list. Flight number not confirmed.' };
+  $('#xtab').innerHTML = `<thead><tr><th scope="col">Date</th><th scope="col">Took off</th><th scope="col">Plane</th><th scope="col">Route</th><th scope="col">Flight</th><th scope="col" class="n">Flying time</th><th scope="col">Why it is here</th></tr></thead><tbody>` +
+    X.slice(-25).map(x => `<tr><td>${dayLabel(x.date)}</td><td class="mono">${x.t}</td><td><span class="mono">${x.reg}</span>${names[x.reg] ? ` <span class="muted">${esc(names[x.reg])}</span>` : ''}</td><td>${esc(x.frm)} to ${esc(x.to)}</td><td class="mono">${x.f || '<span class="muted">unknown</span>'}</td><td class="n">${mins(x.mins)}${x.est ? ' est.' : ''}</td>
+      <td><span class="pill ${x.why === 'route' ? 'late' : 'acc'}">${x.why === 'route' ? 'Possible' : 'Confirmed'}</span> <span style="font-size:13px">${WHY[x.why]}${x.why === 'number' ? (x.onList === 'Full' ? ' Not on that day\'s list either.' : ' The list for that day was not fully captured.') : ''}${x.note ? ' ' + esc(x.note) : ''}</span></td></tr>`).join('') + '</tbody>';
+}
+
+function renderCards(now) {
+  const items = D.fleet.map(p => ({ p, s: stateOf(p, now) })).sort((a, b) => ORDER[a.s.pos] - ORDER[b.s.pos]);
+  $('#cards').innerHTML = items.map(({ p, s }) => {
+    const [label, cls] = POS[s.pos];
+    let where;
+    if (s.air) {
+      where = `<b>In the air, ${esc(city(s.air.frm))} to ${esc(city(s.air.to))}.</b> Due ${bda(Date.parse(s.air.arr))} Bermuda time. Estimated from the flight plan filed at the last check.`;
+    } else {
+      const long = now - s.since > 48 * 3600e3;
+      where = `<b>${esc(city(s.loc))}</b>, on the ground <b class="${long ? 'bad' : ''}">${span(now - s.since)}</b> <span class="small">since ${bda(s.since)} Bermuda time${s.confirmed ? '' : ', expected from its filed flight, not confirmed'}</span>`;
+    }
+    const filed = s.filed.map(L => `Filed: ${esc(L.flight)} ${esc(city(L.frm))} to ${esc(city(L.to))}, off at ${bda(Date.parse(L.dep))}, due ${bda(Date.parse(L.arr), false)}.`).join(' ');
+    let next = 'No flight listed for this aircraft in the days captured.';
+    if (s.next) {
+      const u = s.next;
+      next = `Next listed: <b>${dayLabel(u.date)}, ${u.t}</b> local, ${esc(u.f)} ${esc(city(u.frm))} to ${esc(city(u.to))}${u.note ? ' (' + esc(u.note) + ')' : ''}.`;
+      if (s.pos === 'out') next += ` <b class="bad">It has to get from ${esc(city(s.loc))} to ${esc(city(u.frm))} first, and no flight is listed for that.</b>`;
+      if (s.pos === 'enroute') next += ` Its filed flights take it to ${esc(city(u.frm))}.`;
+    }
+    const dropped = s.dropped.map(u => `${esc(u.f)} at ${u.t} on ${dayLabel(u.date)} is cancelled.`).join(' ');
+    const cells = p.strip.map((n, i) => `<span class="${n ? 'f' : ''}${i === p.strip.length - 1 ? ' today' : ''}" style="${n ? 'opacity:' + (0.4 + 0.12 * Math.min(n, 5)) : ''}" title="${dayLabel(D.stripDays[i])}: ${n} legs">${n || ''}</span>`).join('');
+    const code = p.reg.replace('-', '');
+    return `<article class="plane">
+      <div class="top"><div><span class="tail">${p.reg}</span><span class="pname${p.name ? '' : ' none'}" title="${p.nameSrc ? 'Name source: ' + esc(p.nameSrc) : 'No name found in public sources'}">${p.name ? esc(p.name) : 'no name found'}</span></div><span class="pill ${cls}">${label}</span></div>
+      <p class="small">${esc(p.type)}, ${p.legs} legs tracked since ${dayLabel(D.stripDays[0]).slice(4)}</p>
+      <p>${where}</p>
+      ${filed ? `<p class="small">${filed}</p>` : ''}
+      <p>${next}${dropped ? ` <span class="small">${dropped}</span>` : ''}</p>
+      <div class="foot"><div><div class="strip" style="--n:${p.strip.length}" aria-label="Legs flown per day">${cells}</div><p class="small" style="margin-top:4px">Legs flown each day, ${dayLabel(D.stripDays[0])} to ${dayLabel(D.stripDays[D.stripDays.length - 1])}</p></div>
+      <div class="links"><a href="https://www.flightaware.com/live/flight/${code}">Live on FlightAware</a><a href="https://www.flightradar24.com/data/aircraft/${p.reg.toLowerCase()}">Flightradar24</a></div></div>
+    </article>`;
+  }).join('');
+}
+
+// Map: plain Mercator, the same numbers the coastline was drawn with.
+const M = D.map, R = Math.PI / 180;
+const X = lon => M.tx + M.k * lon * R, Y = lat => M.ty - M.k * Math.log(Math.tan(Math.PI / 4 + lat * R / 2));
+const AX = i => X(D.airports[i].lon), AY = i => Y(D.airports[i].lat);
+const OFF = { YYZ: [-14, 8, 'end'], YUL: [0, -16, 'middle'], YHZ: [14, 8, 'start'], BOS: [14, 8, 'start'], HPN: [14, -4, 'start'], EWR: [-14, 10, 'end'], BWI: [-14, 8, 'end'], RDU: [-14, 8, 'end'], PIE: [-14, 8, 'end'], SFB: [14, -2, 'start'], FLL: [14, 12, 'start'], BDA: [0, 34, 'middle'], PLS: [-14, 8, 'end'], XSC: [14, 10, 'start'], GCM: [0, 34, 'middle'], AXA: [0, 34, 'middle'], BZE: [0, 34, 'middle'], GUA: [0, 34, 'middle'] };
+
+function renderMap(now) {
+  const max = Math.max(...D.network.map(r => r.n));
+  $('#m-routes').innerHTML = D.network.map(r => `<line class="route" x1="${AX(r.a).toFixed(1)}" y1="${AY(r.a).toFixed(1)}" x2="${AX(r.b).toFixed(1)}" y2="${AY(r.b).toFixed(1)}" stroke-width="${(1.5 + 7 * r.n / max).toFixed(1)}"/>`).join('');
+  $('#m-apts').innerHTML = Object.keys(D.airports).map(i => {
+    const [dx, dy, a] = OFF[i] || [14, 8, 'start'];
+    return `<circle class="apt" cx="${AX(i).toFixed(1)}" cy="${AY(i).toFixed(1)}" r="5"/><text class="aptl" x="${(AX(i) + dx).toFixed(1)}" y="${(AY(i) + dy).toFixed(1)}" text-anchor="${a}">${i}</text>`;
+  }).join('');
+  const stack = {}; let out = '';
+  for (const p of D.fleet) {
+    const s = stateOf(p, now);
+    for (const L of [...(s.air ? [s.air] : []), ...s.filed]) out += `<line class="filed" x1="${AX(L.frm)}" y1="${AY(L.frm)}" x2="${AX(L.to)}" y2="${AY(L.to)}"/>`;
+    let x, y, key;
+    if (s.air) { x = AX(s.air.frm) + (AX(s.air.to) - AX(s.air.frm)) * s.air.pct; y = AY(s.air.frm) + (AY(s.air.to) - AY(s.air.frm)) * s.air.pct; key = p.reg; }
+    else { x = AX(s.loc); y = AY(s.loc); key = s.loc; }
+    const n = stack[key] = (stack[key] || 0) + 1;
+    const right = x < 800, w = 122, h = 32, lx = right ? x + 18 : x - 18 - w, ly = y - 20 - (n - 1) * (h + 5) - h;
+    out += `<g class="pl"><circle class="s-${s.pos}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${n === 1 ? 12 : 0}"/>
+      <rect class="s-${s.pos}" style="fill:var(--panel)" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" width="${w}" height="${h}" rx="2"/>
+      <text x="${(lx + w / 2).toFixed(1)}" y="${(ly + 24).toFixed(1)}" text-anchor="middle">${p.reg}</text></g>`;
+  }
+  $('#m-planes').innerHTML = out;
+}
+
+function renderStats() {
+  const T = D.totals, S = D.delays, arr = T.arrived_ontime + T.arrived_late, pct = (a, b) => Math.round(100 * a / b) + '%';
+  const tile = (big, cls, lab, sub) => `<div class="panel tile"><div class="big ${cls}">${big}</div><div class="lab">${lab}</div><div class="sub">${sub}</div></div>`;
+  $('#tiles').innerHTML =
+    tile(pct(T.full_cancelled, T.full_n), 'bad', 'Cancelled', `${T.full_cancelled} of ${T.full_n} flights on ${T.full_days} fully captured days`) +
+    tile(`${T.arrived_ontime} of ${arr}`, 'ok', 'Arrived on time', `${pct(T.arrived_ontime, arr)} of the flights the website marked as arrived`) +
+    tile(pct(T.arrived_late, arr), 'late', 'Arrived late', `${T.arrived_late} of ${arr} arrivals carried the "Arrived late" label`) +
+    tile(mins(S.median), 'late', 'Typical takeoff delay', `Median of ${S.n} tracked departures. ${S.over60} left over an hour late, ${S.over180} over three hours. Longest: ${mins(S.worst)}.`);
+  const DAYS = D.days.slice(-14), top = Math.max(...DAYS.map(d => d.n)), U = 11;
+  $('#cols').style.setProperty('--n', DAYS.length); $('#xl').style.setProperty('--n', DAYS.length);
+  $('#cols').style.height = (top * U + 26) + 'px';
+  $('#cols').innerHTML = DAYS.map(d => `<div class="col" title="${dayLabel(d.date)}: ${d.n} listed, ${d.cancelled} cancelled, ${d.late} late, ${d.ontime} on time">` +
+    ['cancelled', 'late', 'ontime', 'other'].map(k => d[k] ? `<span class="seg-${k}" style="height:${d[k] * U}px;line-height:${d[k] * U}px">${d[k] > 1 ? d[k] : ''}</span>` : '').join('') +
+    `<span class="tot">${d.n}</span></div>`).join('');
+  const tag = { 'Partial': 'part list', 'In progress': 'today', 'Schedule only': 'schedule' };
+  $('#xl').innerHTML = DAYS.map(d => { const x = new Date(d.date + 'T12:00:00Z'); return `<div>${WD[x.getUTCDay()]}<br>${x.getUTCDate()}<small>${tag[d.list] || '&nbsp;'}</small></div>`; }).join('');
+  // Shares of the flights with a known outcome, rounded so the three always total 100.
+  const share3 = v => { const t = v[0] + v[1] + v[2], raw = v.map(x => 100 * x / t), out = raw.map(Math.floor); let left = 100 - out[0] - out[1] - out[2];
+    raw.map((x, i) => [x - out[i], i]).sort((p, q) => q[0] - p[0]).forEach(([, i]) => { if (left > 0) { out[i]++; left--; } }); return out; };
+  $('#routes').innerHTML = `<colgroup><col><col style="width:70px"><col style="width:120px"><col style="width:96px"><col style="width:146px"><col style="width:78px"><col style="width:94px"></colgroup><thead><tr><th scope="col">Route</th><th scope="col" class="n">Listed</th><th scope="col" class="n">Outcome known</th><th scope="col" class="n">Cancelled</th><th scope="col" class="n">Cancelled %</th><th scope="col" class="n">Late %</th><th scope="col" class="n">On time %</th></tr></thead><tbody>` +
+    D.routes.filter(r => r.cancelled).slice(0, 9).map(r => { const [c, l, o] = share3([r.cancelled, r.late, r.ontime]);
+      return `<tr><td>${esc(r.a)} and ${esc(r.b)}</td><td class="n">${r.n}</td><td class="n">${r.cancelled + r.late + r.ontime}</td><td class="n">${r.cancelled}</td><td class="n"><span class="track"><span style="width:${c}%"></span></span><span class="pc">${c}%</span></td><td class="n">${l}%</td><td class="n">${o}%</td></tr>`; }).join('') + '</tbody>';
+}
+
+const RES = { flown: ['Flew', 'ok'], cancelled: ['Did not fly', 'idle'], cancelled_tracked: ['Listed cancelled, but flew', 'bad'], notrack: ['No tracking found', 'late'], partly: ['Partly tracked', 'late'], inprogress: ['Under way at last check', 'acc'], unknown: ['Not visible', 'idle'] };
+const KIND = { unlisted: 'Flew without appearing on the list. Positioning or extra flight.', overnight: 'After-midnight leg of the previous day\'s flight.', connecting: 'Middle leg of a listed flight, not shown separately.' };
+let pick = null;
+
+function renderCompare() {
+  const full = D.compare.filter(d => d.list === 'Full'), sum = k => full.reduce((a, d) => a + (d.counts[k] || 0), 0);
+  const listed = full.reduce((a, d) => a + d.rows.length, 0);
+  const shown = full.flatMap(d => d.rows).filter(r => r.res === 'flown' && /^VQ-/.test(r.ac) && !r.ac.includes(','));
+  const tile = (big, cls, lab, sub) => `<div class="panel tile"><div class="big ${cls}">${big}</div><div class="lab">${lab}</div><div class="sub">${sub}</div></div>`;
+  $('#sum').innerHTML =
+    tile(sum('flown'), 'ok', 'Flew as listed', `of ${listed} flights listed on ${full.length} full days`) +
+    tile(sum('cancelled'), 'bad', 'Cancelled, did not fly', 'the list and the tracking agree') +
+    tile(sum('notrack') + sum('partly'), 'late', 'Listed, no tracking found', 'shown as running, no matching flight on record') +
+    tile(`${sum('swap')} of ${shown.length}`, 'late', 'Flown by a different plane', 'where the website named the aircraft') +
+    tile(sum('x_unlisted'), 'acc', 'Flew, never listed', 'positioning or extra flights');
+  if (!pick) pick = full[full.length - 1].date;
+  $('#days').innerHTML = D.compare.slice(-10).map(d => {
+    const odd = (d.counts.notrack || 0) + (d.counts.partly || 0) + (d.counts.swap || 0) + (d.counts.x_unlisted || 0) + (d.counts.cancelled_tracked || 0);
+    return `<button type="button" data-d="${d.date}" aria-pressed="${d.date === pick}">${dayLabel(d.date)}${odd && d.list === 'Full' ? '<span class="d" title="Has a mismatch"></span>' : ''}</button>`;
+  }).join('');
+  const d = D.compare.find(x => x.date === pick), c = d.counts;
+  $('#cmph').textContent = dayLabel(d.date) + ': ' + d.rows.length + ' flights listed';
+  $('#cmpn').textContent = (d.list === 'Partial' ? 'Only part of this day\'s list was captured, so flights marked as unlisted may simply be missing from the capture. ' : '') +
+    `${c.flown || 0} flew, ${c.cancelled || 0} cancelled` + (c.x_unlisted ? `, ${c.x_unlisted} flew without being listed` : '') + (c.swap ? `, ${c.swap} flown by a different plane than shown` : '') + '. Times are local at the departure airport. A dot beside a day marks a mismatch.';
+  const rows = d.rows.map(r => {
+    const [lab, cls] = RES[r.res];
+    const route = r.frm ? `${esc(r.frm)} to ${esc(r.to)}${r.via.length ? ` <span class="muted">via ${esc(r.via.join(', '))}</span>` : ''}` : '<span class="muted">not visible in the capture</span>';
+    const plane = r.swap ? `<span class="sw">${esc(r.flew.join(', '))}</span> <span class="muted">listed ${esc(r.ac)}</span>` : (r.flew.length ? esc(r.flew.join(', ')) : `<span class="muted">${esc(r.ac || '')}</span>`);
+    const took = r.took ? `${r.took} <span class="muted">${r.delay > 0 ? '+' + mins(r.delay) : 'on time'}</span>` : '';
+    return `<tr><td class="mono">${r.t || ''}</td><td class="mono">${esc(r.f)}</td><td>${route}</td><td>${esc(r.st)}</td><td><span class="pill ${cls}">${lab}</span></td><td class="mono">${plane}</td><td class="mono">${took}</td></tr>`;
+  });
+  const extra = d.extra.map(x => `<tr class="x"><td class="mono">${x.t}</td><td class="mono">${esc(x.flight || 'none')}</td><td>${esc(x.frm)} to ${esc(x.to)}</td><td class="muted">Not on the list</td><td><span class="pill ${x.kind === 'unlisted' ? 'bad' : 'idle'}">${x.kind === 'unlisted' ? 'Flew, unlisted' : 'Flew'}</span></td><td class="mono">${x.reg}</td><td class="muted" style="font-size:13px">${KIND[x.kind]}</td></tr>`);
+  $('#cmp').innerHTML = `<thead><tr><th scope="col">Sched</th><th scope="col">Flight</th><th scope="col">Route</th><th scope="col">Website said</th><th scope="col">Tracking</th><th scope="col">Plane that flew</th><th scope="col">Took off</th></tr></thead><tbody>${rows.join('')}${extra.join('')}</tbody>`;
+}
+$('#days').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pick = b.dataset.d; renderCompare(); } });
+
+function tick() { const now = Date.now(); renderHeader(now); renderGround(now); renderCards(now); renderMap(now); }
+function renderScore() {
+  const s = D.score, a = new Date(s.frm + 'T12:00:00Z'), b = new Date(s.to + 'T12:00:00Z'), pct = (x, y) => Math.round(100 * x / y) + '%';
+  const range = a.getUTCMonth() === b.getUTCMonth() ? `${a.getUTCDate()} to ${b.getUTCDate()} ${MO[b.getUTCMonth()]}` : `${a.getUTCDate()} ${MO[a.getUTCMonth()]} to ${b.getUTCDate()} ${MO[b.getUTCMonth()]}`;
+  $('#grade').textContent = s.grade;
+  $('#pts').textContent = s.pts + ' out of 100';
+  $('#scoren').textContent = `${range}, ${s.n} flights listed`;
+  $('#scorecalc').textContent = `Now: over ${range}, ${s.n - s.cancelled} of ${s.n} listed flights ran (${pct(s.n - s.cancelled, s.n)}) and ${s.ontime} of ${s.arrived} arrivals were on time (${pct(s.ontime, s.arrived)}). That gives ${s.pts}, which is ${/^[AEF]/.test(s.grade) ? 'an' : 'a'} ${s.grade}.`;
+}
+document.querySelector('.mast').addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'), t = a && document.querySelector(a.getAttribute('href'));
+  if (t) { e.preventDefault(); t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+});
+function renderCoverage() {
+  const T = D.totals, sd = D.stripDays, short = d => dayLabel(d).slice(4), long = d => short(d) + ' ' + d.slice(0, 4);
+  const cap = D.days.filter(d => d.list === 'Full' || d.list === 'Partial'), part = cap.filter(d => d.list === 'Partial');
+  $('#winspan').textContent = sd.length > 2 ? `${short(sd[0])} to ${short(sd[sd.length - 2])}` : short(sd[0]);
+  $('#since1').textContent = short(sd[0]);
+  $('#fulldays').textContent = T.full_days;
+  $('#routespan').textContent = `${short(cap[0].date)} to ${short(cap[cap.length - 1].date)}, ${cap.length} captured days`;
+  $('#cover').textContent = `It sets BermudAir's public flight status list, captured on ${D.days.length} days between ${long(D.days[0].date)} and ${long(D.days[D.days.length - 1].date)}, against FlightAware tracking of the ${D.fleet.length} aircraft since ${long(D.firstTracked)}.` + (T.full_days < 21 ? ' It is a small sample so far.' : '');
+  $('#listcover').textContent = `The list was captured in full on ${T.full_days} days` + (part.length ? ` and in part on ${part.length} (${part.map(d => short(d.date)).join(', ')})` : '') + '. Days with no capture are left out of the comparison.';
+  $('#newsdate').textContent = long(D.headlinesCompiled);
+}
+function renderNews() {
+  $('#news').innerHTML = D.headlines.map(h => { const d = new Date(h.date + 'T12:00:00Z');
+    return `<li><span class="when">${d.getUTCDate()} ${MO[d.getUTCMonth()]}</span><div><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a><p class="small">${esc(h.src)}. ${esc(h.note)}</p></div></li>`; }).join('');
+}
+tick(); renderScore(); renderCoverage(); renderNews(); renderStats(); renderPeriods(); renderTrend(); renderCompare(); renderExtra(); setInterval(tick, 60e3);
+</script>
+</body>
+</html>
