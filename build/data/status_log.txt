@@ -98,10 +98,12 @@
 2027-01-01|18:30|2T301|Boston|Bermuda|On time||VQ-BLX
 2027-01-01|19:10|2T182|Anguilla|Newark|On time||VQ-BKZ
 2027-01-01|19:25|2T601|Bermuda|Toronto|Delayed||VQ-BLW
-2027-01-02|08:40|2T308|Bermuda|Belize|On time|Boston|VQ-BLX
+2027-01-02|08:40|2T308|Bermuda|Guatemala|On time|Boston, Belize|VQ-BLX
 2027-01-02|09:05|2T135|Anguilla|Toronto|On time|Providenciales|VQ-BLZ
 2027-01-02|10:30|2T136|Toronto|Anguilla|On time|Providenciales|VQ-BLW
 2027-01-02|10:45|2T202|Providenciales|Boston|On time||G-POWK
 2027-01-02|11:25|2T185|Newark|Providenciales|On time||VQ-BKZ
 2027-01-02|15:25|2T201|Boston|Providenciales|On time||G-POWK
 2027-01-02|16:00|2T602|Toronto|Bermuda|On time||VQ-BLZ
+2027-01-02|19:20|2T186|Providenciales|Newark|On time||
+2027-01-02|21:00|2T307|Guatemala|Boston|On time|Belize|
